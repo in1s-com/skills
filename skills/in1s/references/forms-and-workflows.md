@@ -14,7 +14,7 @@ whole set.
 | `submit_label` | Up to 100 characters, translatable. |
 | `captcha_enabled` | Default `true`. The provider is set per site (`update_settings` `captchaConfig`). |
 | `stores_visitor_metadata` | Default `true`: keeps each submitter's IP address and browser. |
-| `notification_emails` | Up to 20 addresses emailed on every submission. Needs the submissions edit permission. |
+| `notification_emails` | Up to 20 addresses emailed on every submission. Left unset, nobody is emailed and submissions show in the panel only: set it on a contact or quote form, or tell the person. Needs the submissions edit permission. |
 | `notification_subject` / `notification_intro` | Liquid over the submission, up to 200 / 2,000 characters: `New booking {{ reference_number }} from {{ name }}`. |
 | `retention_days` | 1–3650: submissions older than this are **deleted for good**, daily. Needs submissions delete and may-publish. Ask first. |
 

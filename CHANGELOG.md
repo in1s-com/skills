@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0 — 2026-11-28
+
+- `list_entries` takes `fields`: only those field ids in each entry's `data`, none for an empty list, so a list with
+  long text stays readable (tool map).
+- Theme development: `entry.handle` and `entry.slug` are the page language's slug, so match an entry across
+  languages by `id`; a reference field never answers a draft entry; `{% for %}` and `{% tablerow %}` read a quoted
+  bracket key (`data_lists['news'].entries`), and `truncatewords` keeps Arabic letters whole
+  (data-list-templates.md).
+- Forms: a form with no `notification_emails` emails nobody (forms-and-workflows.md).
+
 ## 1.8.0 — 2026-11-28
 
 - Page cache: `get_page_cache`, `update_page_cache` and `purge_page_cache` (on or off, pages never cached, the last 30

@@ -90,7 +90,8 @@ Each item of `data_list.filters` is `{id, param, label, type, active_value, opti
 
 ## The `entry` object
 
-`id`, `title`, `slug` (also `handle`), `url`, `published_at`, `created_at`, `updated_at`, `seo_title`,
+`id`, `title`, `slug` (also `handle`; both are the page language's slug, so match an entry across languages by
+`id`), `url`, `published_at`, `created_at`, `updated_at`, `seo_title`,
 `seo_description`, `template_suffix`, `data_list`, `referenced_by`. Each field is `entry.<field id>`; a built-in name
 wins over a field with the same id unless the built-in is blank. `published_at` is the creation time; give the list a
 `date` field for a publication date an editor controls.

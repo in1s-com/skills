@@ -26,7 +26,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 | `create_data_list` / `update_data_list` | Make or change a collection. `fields` replaces the whole set. **live** |
 | `check_data_list_handle` / `suggest_data_list_handle` | Is a handle free / which one would it get. |
 | `trash_data_list` / `restore_data_list` | Trash (pages go offline) and bring back with its entries. |
-| `list_entries` / `get_entry` | Entries of one list; `data` is keyed by the list's field ids. |
+| `list_entries` / `get_entry` | Entries of one list; `data` is keyed by the list's field ids. On a list with long text, pass `list_entries` `fields` (the field ids you need, or `[]` for none) so a page stays small. |
 | `create_entry` / `update_entry` | Create (published unless `isPublished: false`) / change only what you send. **live** |
 | `duplicate_entry` | Copy as an unpublished draft. |
 | `set_entries_published` / `trash_entries` | Bulk, up to 100 ids. **live** |
