@@ -55,7 +55,7 @@ order (blank at the ends). Use them for "older / newer post" links; never loop a
 ## The `data_list` object
 
 - **Basics:** `id`, `title`, `handle`, `url` (in the visitor's language; blank when the list has no listing page),
-  `seo_title`, `seo_description`.
+  `markdown_url` (the listing page's Markdown copy), `seo_title`, `seo_description`.
 - **Entries and paging:** `entries`, `entries_count` / `total_entries` (after filters), `current_page`, `total_pages`,
   `page_size`.
 - **Fields:** `fields`, the list's fields in order, as `{id, label, type}`; a structure carries its sub-fields as
@@ -91,8 +91,9 @@ Each item of `data_list.filters` is `{id, param, label, type, active_value, opti
 ## The `entry` object
 
 `id`, `title`, `slug` (also `handle`; both are the page language's slug, so match an entry across languages by
-`id`), `url`, `published_at`, `created_at`, `updated_at`, `seo_title`,
-`seo_description`, `template_suffix`, `data_list`, `referenced_by`. Each field is `entry.<field id>`; a built-in name
+`id`), `url`, `markdown_url` (its page's Markdown copy), `markdown` (its own text fields as Markdown), `published_at`,
+`created_at`, `updated_at`, `seo_title`, `seo_description`, `seo_noindex` (hidden from search engines),
+`template_suffix`, `data_list`, `referenced_by`. Each field is `entry.<field id>`; a built-in name
 wins over a field with the same id unless the built-in is blank. `published_at` is the creation time; give the list a
 `date` field for a publication date an editor controls.
 

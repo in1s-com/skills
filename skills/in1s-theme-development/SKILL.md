@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.8.0"
+  version: "1.9.0"
   homepage: https://in1s.com
 ---
 
@@ -237,6 +237,12 @@ These come from `get_liquid_reference`; read its full list for the rest.
   `| times: 1`, and links only through a `safe-relative-url` snippet where the theme has one (never print a visitor-written link without it).
 - **Plurals and parameters** go through `t`: `{{ 'sections.reviews.count' | t: count: reviews.size }}`. Never build a
   sentence from fragments.
+- **Every page also answers as Markdown** at its URL plus `.md` (`/about.md`, `/index.md`), for AI agents: by default
+  its `#main-content` converted, so keep the page's text inside that element. To write the copy yourself, add
+  `templates/{template}.md.liquid` (`route.md.liquid`, `entry.blog.md.liquid`; the most specific wins), rendered with
+  the page's objects and no layout. It is Markdown, not HTML: no `{% section %}`, `{% sections %}`, `{% form %}`,
+  `{% schema %}`, styles, scripts or `content_for_layout` (refused when written); `{% render %}` works. Each
+  `route`, `data_list` and `entry` has a `markdown_url` (nil when the owner turned Pages for AI agents off).
 
 ## Languages and right-to-left
 

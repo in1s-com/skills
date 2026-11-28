@@ -142,3 +142,19 @@ campaign names in it are visitor data.
 `put_site_file` writes fixed-address files such as `robots.txt`, `ads.txt` and `.well-known/security.txt`. To replace
 one, or to write over the file the theme provides at that path, read it with `get_site_file` and send its version as
 `base_version`. in1s generates `/sitemap.xml` from the published pages and entries; hide a page from it with `update_seo` `noindex` or `set_routes_search_visibility`.
+
+Every website starts with three of its own files, each editable or deletable like any other:
+
+- `robots.txt.liquid`: every crawler allowed, the sitemap named, and `Content-Signal: search=yes, ai-input=yes,
+  ai-train=no` (search and AI answers may use the pages, model training may not). Change the line to change that.
+- `llms.txt.liquid` (`/llms.txt`): the site's pages and its lists' entries for AI agents, each linked to its Markdown
+  copy. A page or entry hidden from search engines is left out.
+- `llms-full.txt.liquid` (`/llms-full.txt`): each entry's own text, 20 of every list a page (`?page=2` …).
+
+A `.liquid` site file can loop `{% for page in pages %}` (the published pages not hidden from search engines) and
+`{% for list in data_lists %}` (the lists with public pages), besides reading a list by handle.
+
+**Pages for AI agents** (`update_settings` `agentPages: {enabled}`, on by default): every page also answers as
+Markdown at its address plus `.md` (`/about.md`, `/index.md` for the home page, `/fr/about.md`), for AI agents. Off,
+those addresses answer the 404 page and the llms files link the pages themselves. Search engines index the normal
+page: the copy names it as canonical.

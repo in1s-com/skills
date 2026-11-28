@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.10.0 — 2026-11-29
+
+- Agent-readable sites: every page also answers as Markdown at its address plus `.md`, and every website starts with
+  `/llms.txt` and `/llms-full.txt` and a robots.txt that says `Content-Signal: search=yes, ai-input=yes, ai-train=no`
+  (site operations). `update_settings` takes `agentPages` ("Pages for AI agents", on by default; tool map).
+- Theme development: a theme may write a page's Markdown copy in `templates/{template}.md.liquid`; `route`,
+  `data_list` and `entry` have `markdown_url`, `entry.markdown` is the entry's text as Markdown and `entry.seo_noindex`
+  says it is hidden from search engines; a site file can loop `pages` and `data_lists` (SKILL.md, data-list-templates.md).
+
 ## 1.9.0 — 2026-11-28
 
 - `list_entries` takes `fields`: only those field ids in each entry's `data`, none for an empty list, so a list with
