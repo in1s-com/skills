@@ -7,7 +7,8 @@
   (site operations). `update_settings` takes `agentPages` ("Pages for AI agents", on by default; tool map).
 - Theme development: a theme may write a page's Markdown copy in `templates/{template}.md.liquid`; `route`,
   `data_list` and `entry` have `markdown_url`, `entry.markdown` is the entry's text as Markdown and `entry.seo_noindex`
-  says it is hidden from search engines; a site file can loop `pages` and `data_lists` (SKILL.md, data-list-templates.md).
+  says it is hidden from search engines; a site file can loop `pages` and `data_lists`, both empty while the site is
+  locked with a password (SKILL.md, data-list-templates.md, site operations).
 
 ## 1.9.0 — 2026-11-28
 

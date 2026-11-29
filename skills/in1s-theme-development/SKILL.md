@@ -241,7 +241,8 @@ These come from `get_liquid_reference`; read its full list for the rest.
   its `#main-content` converted, so keep the page's text inside that element. To write the copy yourself, add
   `templates/{template}.md.liquid` (`route.md.liquid`, `entry.blog.md.liquid`; the most specific wins), rendered with
   the page's objects and no layout. It is Markdown, not HTML: no `{% section %}`, `{% sections %}`, `{% form %}`,
-  `{% schema %}`, styles, scripts or `content_for_layout` (refused when written); `{% render %}` works. Each
+  `{% schema %}`, styles, scripts or `content_for_layout` in the template file (refused when written; a snippet it
+  renders is not checked, so keep those snippets Markdown too); `{% render %}` works. Each
   `route`, `data_list` and `entry` has a `markdown_url` (nil when the owner turned Pages for AI agents off).
 
 ## Languages and right-to-left

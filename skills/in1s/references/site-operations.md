@@ -149,7 +149,12 @@ Every website starts with three of its own files, each editable or deletable lik
   ai-train=no` (search and AI answers may use the pages, model training may not). Change the line to change that.
 - `llms.txt.liquid` (`/llms.txt`): the site's pages and its lists' entries for AI agents, each linked to its Markdown
   copy. A page or entry hidden from search engines is left out.
-- `llms-full.txt.liquid` (`/llms-full.txt`): each entry's own text, 20 of every list a page (`?page=2` …).
+- `llms-full.txt.liquid` (`/llms-full.txt`): each entry's own text (its text, long text and rich text fields), 20 of
+  every list a page (`?page=2` …). A list has no private field: keep text a visitor must not read out of a list's
+  text fields, or edit this file.
+
+While the site is locked with a password, both llms files list nothing (the owner, past the password, sees them). A
+rendered site file is stored until the site changes and rendered at most 60 times a minute per visitor.
 
 A `.liquid` site file can loop `{% for page in pages %}` (the published pages not hidden from search engines) and
 `{% for list in data_lists %}` (the lists with public pages), besides reading a list by handle.
