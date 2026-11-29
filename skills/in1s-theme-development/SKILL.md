@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.9.0"
+  version: "1.10.0"
   homepage: https://in1s.com
 ---
 
@@ -69,10 +69,10 @@ explicit go-ahead, and agree on one of these:
    language: `errors`, the section order, the text, the links (an Arabic page's links should be Arabic URLs).
 4. **Look**: `render_page` is text only. It cannot show layout, CSS, overflow, contrast or motion. See "Look at
    the page" below.
-5. **Show**: `create_preview_link` and give the person the link. Each call ends the previous link this token made.
-   The link lets anyone who has it see the draft until it expires: give it to the person in your reply and nowhere
-   else (never in a file, commit, issue, log or message to anyone else), and `revoke_preview_link` it once they
-   have looked.
+5. **Show**: `create_preview_link` and give the person the link. The token keeps its five newest preview links and
+   older ones stop, so show the newest. The link lets anyone who has it see the draft until it expires: give it to
+   the person in your reply and nowhere else (never in a file, commit, issue, log or message to anyone else), and
+   `revoke_preview_link` it once they have looked.
 6. **Publish** only when the person asks, and only with `may_publish`. Tell them whose changes are in the draft first.
 
 Settings in `upsert_section` are **replaced, not merged**: send every setting and block you keep, exactly as
@@ -218,6 +218,14 @@ These come from `get_liquid_reference`; read its full list for the rest.
   `{% assign handle = section.settings.form | default: 'contact' %}{% form handle %}…{% endform %}`. A filter inside a
   `{% for %}` expression is ignored.
 - **`{% render %}` is isolated**: pass everything the snippet needs as a parameter. `{% include %}` shares scope.
+- **`block.id` is the block's key in its parent** (a static block's id is the one its `content_for 'block'` names), and
+  it is unique only among its siblings. For an element id unique on the page, combine them:
+  `{{ section.id }}-{{ block.id }}`, and a nested block adds its parent block's id.
+- **`entry.handle` is the entry's slug in the site's default language**, the same on every language's page;
+  `entry.slug` and `entry.url` are the page language's. The `handle` / `handleize` filters keep non-ASCII letters
+  (`'مرحبا بك' | handle` is `مرحبا-بك`).
+- **Bracket lookups work as in Shopify**: `a[i]['b']`, `h['x.y']` (one key with a dot), `a[-1]` (the last item).
+  `a['size']` is a key named `size`; `a.size` is the count.
 - **Paths go through `route_url`**: `{{ '/contact' | route_url }}`. A literal `href="/contact"` sends visitors of
   another language to the default one.
 - **`data_list.entries` is one page** (`page_size`, 12 unless set). Wrap the loop in

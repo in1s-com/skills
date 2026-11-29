@@ -4,6 +4,13 @@ What `create_form` / `update_form` and `create_workflow` / `update_workflow` tak
 with `get_form` / `get_workflow` first: on an update, `fields`, `statuses`, `actions` and `trigger` each replace the
 whole set.
 
+**Changing one field or status.** Keep the `version` that `get_form` answered. Send `field_changes`
+(`[{"op": "upsert", "field": {...}, "after"?: "<field id>"|null}, {"op": "remove", "id": "<field id>"}]`), or
+`status_changes` for statuses, with `base_version` set to that version, instead of resending the whole `fields` set.
+The version covers the whole form, its settings as well as its fields: if the answer says the form changed since you
+read it, read it again and redo the change. `update_data_list` takes `field_changes` and `base_version` the same way
+(`get_data_list` answers `version`).
+
 ## The form
 
 | Setting | Rules |
@@ -14,7 +21,8 @@ whole set.
 | `submit_label` | Up to 100 characters, translatable. |
 | `captcha_enabled` | Default `true`. The provider is set per site (`update_settings` `captchaConfig`). |
 | `stores_visitor_metadata` | Default `true`: keeps each submitter's IP address and browser. |
-| `notification_emails` | Up to 20 addresses emailed on every submission. Left unset, nobody is emailed and submissions show in the panel only: set it on a contact or quote form, or tell the person. Needs the submissions edit permission. |
+| `email_team` | Default `true`: each submission is emailed to the people who can see the form's submissions (the owner, and members whose role allows it), each by their own notification settings. A form with `newsletter_config` defaults to `false`, because a signup is a subscriber, not an enquiry; leave it off there. Changing it needs the submissions edit permission. |
+| `notification_emails` | Up to 20 OTHER addresses emailed on every submission: a shared inbox, someone without an account. Never add the owner's or a member's address; they are emailed already through `email_team`. Needs the submissions edit permission. |
 | `notification_subject` / `notification_intro` | Liquid over the submission, up to 200 / 2,000 characters: `New booking {{ reference_number }} from {{ name }}`. |
 | `retention_days` | 1–3650: submissions older than this are **deleted for good**, daily. Needs submissions delete and may-publish. Ask first. |
 

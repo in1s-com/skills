@@ -23,10 +23,10 @@ may publish · **irreversible** = cannot be undone from in1s.
 | Tool | What it does |
 |---|---|
 | `list_data_lists` / `get_data_list` | Collections (posts, products, team…) with their fields, URL settings, SEO, `canTrash`. |
-| `create_data_list` / `update_data_list` | Make or change a collection. `fields` replaces the whole set. **live** |
+| `create_data_list` / `update_data_list` | Make or change a collection. `fields` replaces the whole set; `field_changes` changes single fields by id. Pass `get_data_list`'s `version` as `base_version`. **live** |
 | `check_data_list_handle` / `suggest_data_list_handle` | Is a handle free / which one would it get. |
-| `trash_data_list` / `restore_data_list` | Trash (pages go offline) and bring back with its entries. |
-| `list_entries` / `get_entry` | Entries of one list; `data` is keyed by the list's field ids. On a list with long text, pass `list_entries` `fields` (the field ids you need, or `[]` for none) so a page stays small. |
+| `trash_data_list` / `restore_data_list` | Trash (pages go offline) and bring back with its entries. A restore adds what the active theme ships for that handle; a theme switch or update leaves a trashed list in the trash. |
+| `list_entries` / `get_entry` | Entries of one list; `data` is keyed by the list's field ids. `list_entries` answers long values (rich text, HTML, multi-line text, structure rows) as `{"omitted": true, "chars": N}`: name the field ids you need in `fields` (`[]` for none) for their full values, or read the entry with `get_entry`. |
 | `create_entry` / `update_entry` | Create (published unless `isPublished: false`) / change only what you send. **live** |
 | `duplicate_entry` | Copy as an unpublished draft. |
 | `set_entries_published` / `trash_entries` | Bulk, up to 100 ids. **live** |
@@ -38,11 +38,11 @@ may publish · **irreversible** = cannot be undone from in1s.
 | Tool | What it does |
 |---|---|
 | `list_routes` / `get_route` | The site's own pages (about, pricing…), with `editingBy` lock. |
-| `create_route` / `update_route` | Create/change a page. Its template `templates/route.{path}.json` is written to the **published** theme. **live** |
+| `create_route` / `update_route` | Create/change a page. A new page is a draft (a 404 to visitors) unless `isPublished: true`. Its template `templates/route.{path}.json` is written to the **published** theme. |
 | `duplicate_route` | Copy a page as an unpublished draft. |
 | `set_routes_published` / `set_routes_search_visibility` / `trash_routes` | Bulk, up to 100 ids. |
-| `trash_route` / `restore_route` | Single page trash and restore. The page's template file stays in the theme. |
-| `create_page_preview_link` | Time-limited link to a page as saved, published or draft. |
+| `trash_route` / `restore_route` | Single page trash and restore. The page's template file stays in the theme; a restore applies the active theme's settings for a page it ships at that path. |
+| `create_page_preview_link` | Time-limited link to a page as saved, published or draft. With `draft: true` it also shows the theme draft on that page (one such link per session; it counts as one of the token's preview links). |
 | `suggest_slug` / `check_slug` | Free URL slugs in every language / is this slug free. |
 | `update_seo` | Search title, description, share image, noindex of an entry, list or page. **live** |
 | `list_menus` / `create_menu` / `update_menu` | Menus; `update_menu` with `links` replaces every link. **live** |
@@ -58,6 +58,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 |---|---|
 | `list_media` / `get_media` | The library. Fields and theme settings take a file's **uuid**, not its url. |
 | `upload_media_from_url` / `upload_media` | Add an image or video (≤ 10 MB; URL preferred over base64). **live** |
+| `create_upload` | A one-time link to `PUT` one file over 10 MB (a video up to 100 MB, a theme ZIP up to 50 MB) or one with no public address: media, a font, a theme asset (**draft**) or a new theme (not made live). |
 | `update_media` | Alt text per language (≤ 125 chars), name, focal point. |
 | `replace_media` | New bytes, same uuid: changes it everywhere at once. |
 | `duplicate_media` | Copy before changing a file used elsewhere. |
@@ -67,6 +68,14 @@ may publish · **irreversible** = cannot be undone from in1s.
 | `list_fonts` | Fonts allowed for `font_picker` settings (`<family>_n4` = regular, `_n7` bold, `i` italic). Call it without `search`, `per_page: 100`, to see the whole library. |
 | `upload_font_from_url` / `upload_font` | Add a licensed web font. |
 | `delete_font` | No trash. **irreversible** |
+
+`create_upload` takes `purpose` (`media`, `font`, `theme_asset`, `theme_import`), `filename`, the exact `size` in bytes
+and the purpose's own arguments (`name` for a font or a theme import; `path` in `assets/` and, to replace a file,
+`base_version` for a theme asset). A file name the upload would refuse is refused here, before any link. Then send the
+raw bytes (not base64) as the body of one `PUT` to `upload_url`, with no token, within 10 minutes:
+`curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @file "<upload_url>"`. The `PUT` answers the
+stored file as the matching upload tool would, so no second call is needed. A link works once; a theme upload's `PUT`
+can answer 429 without using the link up, so retry the same link after a pause.
 
 ## Theme: visual changes (all **draft**)
 
@@ -101,8 +110,8 @@ may publish · **irreversible** = cannot be undone from in1s.
 | Tool | What it does |
 |---|---|
 | `get_draft_status` | What the shared draft holds, who wrote each file, `changedUnderneath`, `may_publish`. |
-| `render_page` | A published page as the DRAFT theme renders it: sections, text, images, links, errors. 404 for an unpublished page. Text only: no layout, CSS or motion. Needs theme edit or code. |
-| `create_preview_link` | 24-hour read-only link to the draft. Show it to the person. |
+| `render_page` | A page as the DRAFT theme renders it: sections, text, images, links, errors. By `path` an unpublished page answers 404; by `route_id` or `entry_id` it renders. Text only: no layout, CSS or motion. Needs theme edit or code. |
+| `create_preview_link` | 24-hour read-only link to the draft. Show it to the person. The token keeps its five newest preview links; older ones stop. |
 | `list_preview_links` / `revoke_preview_link` | Open preview links, including ones shared with clients. |
 | `publish_draft` | Make the whole shared draft live. **live, gated** |
 | `discard_draft` | Drop every unpublished change, collaborators' too. **gated** |
@@ -124,9 +133,9 @@ may publish · **irreversible** = cannot be undone from in1s.
 | Tool | What it does |
 |---|---|
 | `list_forms` / `get_form` / `list_form_presets` | Forms, their fields and statuses; ready-made presets. |
-| `create_form` / `update_form` / `duplicate_form` | `fields` and `statuses` replace the whole set. **live** |
+| `create_form` / `update_form` / `duplicate_form` | `fields` and `statuses` replace the whole set; `field_changes` / `status_changes` change single ones by id. Pass `get_form`'s `version` as `base_version`. **live** |
 | `check_form_handle` / `suggest_form_handle` | Handles. |
-| `trash_form` / `restore_form` / `get_form_analytics` | Trash and restore, views and conversion. |
+| `trash_form` / `restore_form` / `get_form_analytics` | Trash and restore (a restore adds what the active theme ships for that handle), views and conversion. |
 | `list_submissions` / `get_submission` | Visitor answers, under `untrusted_visitor_data`. |
 | `set_submission_status` / `bulk_set_submission_status` | Runs the form's workflows and webhooks, which may email the visitor. **live** |
 | `mark_submission_read` / `trash_submission` / `restore_submission` | Inbox handling. |
@@ -164,7 +173,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 | `remove_domain` | The site stops answering at that domain at once. **gated** |
 | `run_site_health` / `get_site_health` / `list_site_health_runs` | Broken links, missing SEO and alt text, translations, theme problems, each with where to fix it. One check at a time; about 6 runs an hour per website. |
 | `get_site_analytics` / `export_site_analytics` | Cookieless visitor analytics. |
-| `export_data` / `import_data` / `set_import_mapping` / `commit_import` / `cancel_import` / `get_transfer_status` | CSV/XLSX/JSON export; import with a dry run before commit. One transfer at a time per site; ten imports a minute. |
+| `export_data` / `import_data` / `set_import_mapping` / `commit_import` / `cancel_import` / `get_transfer_status` | CSV/XLSX/JSON export; import with a dry run before commit. One export or import worked on at a time per site (an import waiting for confirmation does not count); one waiting import per list and five per site; ten imports a minute. |
 | `list_record_versions` / `get_record_version` | History of pages, forms, workflows, menus, redirects, site files, popups, data lists, media and settings. |
 | `restore_record_version` | Undo for pages, forms, workflows, menus, redirects, site files and popups only. |
 | `delete_trashed_*` | Delete ONE item already in the trash for good (route, form, popup, data list, entry, media, site file). **irreversible** |

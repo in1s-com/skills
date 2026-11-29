@@ -90,8 +90,8 @@ Each item of `data_list.filters` is `{id, param, label, type, active_value, opti
 
 ## The `entry` object
 
-`id`, `title`, `slug` (also `handle`; both are the page language's slug, so match an entry across languages by
-`id`), `url`, `markdown_url` (its page's Markdown copy), `markdown` (its own text fields as Markdown), `published_at`,
+`id`, `title`, `slug` (the page language's), `handle` (the slug in the site's default language, the same on every
+language's page; match an entry across languages by `handle` or `id`), `url`, `markdown_url` (its page's Markdown copy), `markdown` (its own text fields as Markdown), `published_at`,
 `created_at`, `updated_at`, `seo_title`, `seo_description`, `seo_noindex` (hidden from search engines),
 `template_suffix`, `data_list`, `referenced_by`. Each field is `entry.<field id>`; a built-in name
 wins over a field with the same id unless the built-in is blank. `published_at` is the creation time; give the list a

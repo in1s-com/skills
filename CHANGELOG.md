@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.11.0 — 2026-11-29
+
+- Forms: each submission is emailed to the people who can see the form's submissions (`email_team`, on by default, off
+  for a form with `newsletter_config`); `notification_emails` is for other addresses only (forms-and-workflows.md,
+  recipes, SKILL.md).
+- `update_form` and `update_data_list` take `field_changes` (forms also `status_changes`) to change single fields by
+  id, and `base_version`, the `version` `get_form` / `get_data_list` answer, which covers the whole form or list (tool
+  map, forms-and-workflows.md, field-values.md).
+- Pages: `create_route` makes a draft page unless `isPublished` is `true`; `render_page` takes `route_id` and renders a
+  draft page; `create_page_preview_link` with `draft: true` shows the page with the theme draft. A token keeps its five
+  newest preview links (tool map, recipes, both skills).
+- `create_upload`: a one-time `PUT` link for a file over 10 MB or with no public address (tool map). `list_entries`
+  answers long values as `{"omitted": true, "chars": N}` unless `fields` names them. A waiting import blocks no other
+  transfer; a list may have one waiting and a site five (tool map, recipes). Restoring a page, list or form applies
+  what the active theme ships for it.
+- Data lists: a structure's `text` and `textarea` sub-fields can be translatable, a row sent with its `_id` keeps the
+  languages you do not give, turning `translatable` off keeps one value, and a rich text image of the media library
+  follows the library's file and alt text (field-values.md).
+- Theme development: `block.id` is unique among its siblings, `entry.handle` is the default language's slug on every
+  page, `handle` / `handleize` keep non-ASCII letters, and bracket lookups (`a[i]['b']`, `h['x.y']`, `a[-1]`) work as
+  in Shopify (in1s-theme-development "Engine rules", data-list-templates.md).
+
 ## 1.10.1 — 2026-11-29
 
 - Site operations: `/llms.txt` names a list's first 50 entries; a longer list ends with a link to

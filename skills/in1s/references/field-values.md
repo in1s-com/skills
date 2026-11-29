@@ -12,7 +12,7 @@ What `create_data_list` / `update_data_list` take as `fields`, and what `create_
   the site never shows it.
 - On `update_entry`, `data` is merged one level deep: fields you leave out keep their values. Inside a translatable
   value only the languages you send change, and a language sent as `null` is removed. A structure's rows are replaced
-  as a whole.
+  as a whole (see "Structure fields").
 - Strings are trimmed, and `""` becomes `null`. To remove one language, send it as `null`, not `""`.
 - A non-required field accepts `null` (empty). A required field counts as missing when it is `null`, `""`, `[]`, or a
   translatable map with every language empty. `false` counts as a value.
@@ -20,8 +20,9 @@ What `create_data_list` / `update_data_list` take as `fields`, and what `create_
 
 ## Translatable values
 
-Only `text`, `textarea` and `richtext` can be translatable (the default for those three). Their value is either a plain
-value or a language map:
+Only `text`, `textarea` and `richtext` can be translatable (the default for those three), and a structure's `text`
+and `textarea` sub-fields when they ask for it (see "Structure fields"). Their value is either a plain value or a
+language map:
 
 ```json
 {"l10n": true, "en": "Blue mug", "ar": "كوب أزرق"}
@@ -30,7 +31,11 @@ value or a language map:
 **Language keys must be exactly two letters** (`en`, `ar`, `fr`). A key such as `pt-BR` refuses the whole value. Use
 the codes `get_settings` lists for the site.
 
-Setting `translatable: true` on any other type does not fail: it is stored as `false` and reported under `warnings`.
+Setting `translatable: true` on any other type does not fail: it is stored as `false` and reported under `warnings`
+(a sub-field as `{structure}.{sub-field}`).
+
+Turning `translatable` off on a field or sub-field turns every stored value into one: the site's default language's,
+else the first language that has one. This runs in the background shortly after the save.
 
 ## Value per type
 
@@ -71,6 +76,15 @@ Setting `translatable: true` on any other type does not fail: it is stored as `f
 - `max` on the field caps the number of rows; `min` is not enforced on values.
 - Sub-field types: `text`, `textarea`, `url`, `select`, `checkbox`, `number`, `range`, `color`, `date`,
   `image_picker`, `video`, `video_url`. Each takes the same value as above.
+- A `text` or `textarea` sub-field holds a value per language only with `"translatable": true` in the list's `fields`.
+  Without it, the sub-field holds one value for every language.
+- A translatable sub-field's value in each row is a language map:
+  `{"_id": "r1", "question": {"l10n": true, "en": "Why?", "ar": "لماذا؟"}}`. A plain string is also accepted and reads
+  the same in every language.
+- On `update_entry`, the rows you send replace the stored rows (their number and order). A row sent with its `_id`
+  keeps the languages of a translatable sub-field that you do not give, so
+  `{"_id": "r1", "question": {"l10n": true, "fr": "Pourquoi ?"}}` changes only the French. A row without a known `_id`
+  is new.
 
 ### Richtext sanitising
 
@@ -83,7 +97,9 @@ Text without `<` is stored as written. Otherwise:
 - **Attributes:**
   - Every kept tag may carry `class`, `id`, `title`, `dir` and `lang`.
   - `a` also takes `href`, `target` and `rel`.
-  - `img` also takes `src`, `alt`, `width`, `height` and `loading`.
+  - `img` also takes `src`, `alt`, `width`, `height` and `loading`. The server adds `data-media` itself to an image
+    whose `src` is a file of the site's media library: it then renders with the library's current file and, when it
+    has no `alt`, the library's alt text. Write `alt=""` for a decorative image.
   - Table cells take `colspan` and `rowspan`.
   - Links must be http, https, mailto, tel or `in1s://`.
 - **Size:** over 100 KB of HTML, all markup is stripped to plain text. Split long content across fields or entries.
@@ -109,7 +125,7 @@ Disallowed markup is dropped without an error, so read the entry back when exact
 | Reserved ids | `id`, `title`, `slug`, `handle`, `url`, `published_at`, `created_at`, `updated_at`, `seo_title`, `seo_description`, `template_suffix`, `object_type`, `data_list`, `referenced_by`, `popularity`, `first`, `last`, `object`. A filterable field also may not be `page`, `sort` or `direction`, nor `<x>_min` / `<x>_max` where `<x>` is a filterable number field. |
 | `type` | text, textarea, richtext, number, range, select, radio, checkbox, color, url, image_picker, video, video_url, date, font_picker, html, liquid, checkbox_group, reference, structure |
 | `label` | Required. A string or an `l10n` map. `placeholder`, `info` and option labels work the same way. |
-| `translatable` | Text, textarea and richtext only (on by default). |
+| `translatable` | Text, textarea and richtext only (on by default). In a structure, text and textarea sub-fields, off unless set to `true`. |
 | `required` | Default `false`. |
 | `filterable` | Only `reference`, `select`, `checkbox`, `checkbox_group`, `number` (not `radio`). Makes the field a filter on the list's page. |
 | `options` | `select`, `radio`, `checkbox_group`: at least one `{"value": "small", "label": {"l10n": true, "en": "Small"}}`, values unique. |
@@ -120,7 +136,9 @@ Disallowed markup is dropped without an error, so read the entry back when exact
 
 Limits: 200 fields per list, 300 options per field, 3,000 options per list.
 
-- **`update_data_list` replaces the whole `fields` set**: send every field you keep.
+- **`update_data_list` replaces the whole `fields` set**: send every field you keep. To change one field, send
+  `field_changes` (by field id) with `base_version`, the `version` `get_data_list` answered, instead
+  ([forms-and-workflows.md](forms-and-workflows.md) shows the shape).
 - **Changing a field's type** to richtext, html or textarea is refused while entries hold `<` in it.
 - **`defaultSortField`** may be `title`, `created_at`, or a field that is not structure, richtext, image_picker,
   video, html, liquid, reference or font_picker.
