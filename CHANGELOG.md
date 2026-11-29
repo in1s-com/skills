@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.1 — 2026-11-29
+
+- Site operations: `/llms.txt` names a list's first 50 entries; a longer list ends with a link to
+  `/llms-full.txt`, which holds every entry.
+
 ## 1.10.0 — 2026-11-29
 
 - Agent-readable sites: every page also answers as Markdown at its address plus `.md`, and every website starts with

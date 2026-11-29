@@ -148,7 +148,8 @@ Every website starts with three of its own files, each editable or deletable lik
 - `robots.txt.liquid`: every crawler allowed, the sitemap named, and `Content-Signal: search=yes, ai-input=yes,
   ai-train=no` (search and AI answers may use the pages, model training may not). Change the line to change that.
 - `llms.txt.liquid` (`/llms.txt`): the site's pages and its lists' entries for AI agents, each linked to its Markdown
-  copy. A page or entry hidden from search engines is left out.
+  copy. A page or entry hidden from search engines is left out. A list longer than 50 entries names its first 50,
+  then links `/llms-full.txt`, which holds every entry.
 - `llms-full.txt.liquid` (`/llms-full.txt`): each entry's own text (its text, long text and rich text fields), 20 of
   every list a page (`?page=2` …). A list has no private field: keep text a visitor must not read out of a list's
   text fields, or edit this file.
