@@ -126,8 +126,8 @@ The tools use these resources of the role editor:
 
 Actions are **View**, **Edit**, **Delete** and **Code** (theme code), **Export** and **Import** (data transfers), and
 **Their own** (activity). **Data list settings and fields** has only an **Edit** box in the role editor, which also
-allows viewing them. **Team members**, **Roles** and **Everyone's** activity are not used by any tool: they stay in the
-panel.
+allows viewing them. **Team members** and **Roles** are not used by any tool: they stay in the panel. `list_activity`
+needs **Their own**, and with **Everyone's** it lists everyone's changes.
 
 Some tools are offered to **any member of the website**, whatever their role: {{ANY_MEMBER}}. `restore_record_version`
 saves through the record's own editor, so the permission for that kind of record is still checked when it runs.
@@ -135,13 +135,14 @@ saves through the record's own editor, so the permission for that kind of record
 These have no tools and are done only in the panel: team members, roles and invitations; access tokens and connected
 apps; billing and plans; your account, its sign-in and its security; deleting, transferring or duplicating a website;
 deleting a theme; emptying a whole trash at once; erasing a newsletter subscriber for good; connecting a newsletter
-provider; and the website's own mail server.
+provider; and setting up the website's own mail server (`get_email_settings` only reads it).
 
 ## Publishing
 
 Content changes (entries, data lists, pages, menus, redirects, media, settings, forms, workflows, popups, site files)
-are live the moment they are saved. Theme changes go to the theme's **draft**, shared with everyone who edits the
-website, until it is published.
+are live the moment they are saved. A new page from `create_route` is the exception: it is a draft (a 404 to visitors)
+unless `isPublished` is true, and is published with `set_routes_published` or `update_route`. Theme changes go to the
+theme's **draft**, shared with everyone who edits the website, until it is published.
 
 A token or connection made with **May publish theme changes** may also use these tools, which change what visitors see
 at once: {{PUBLISH_TOOLS}}. Without it they are not offered, and calling one answers that it needs a token that may
@@ -156,16 +157,19 @@ publish.
 - **Links to the website's own pages** take a reference that follows the visitor's language and survives a change of
   address: `in1s://routes/{id}`, `in1s://routes/handle:{handle}`, `in1s://data-lists/{handle}`,
   `in1s://data-lists/{handle}/{slug}` or `in1s://data-lists/{handle}/id:{id}`.
-- **Versions**: theme writes take the `base_version` (or `base_versions`) the last read answered. A conflict means
-  someone saved in between: read again and retry on what you read.
-- **Whole sets**: some updates replace everything they hold (a menu's links, a form's fields and statuses, a data
-  list's fields, a workflow's actions, a section's settings). Read first and send back everything you keep. Each tool's
+- **Versions**: theme writes take the `base_version` (or `base_versions`) the last read answered. `put_site_file`
+  needs one to replace a file, and `update_form` and `update_data_list` take one to refuse a write over someone else's
+  change. A conflict means someone saved in between: read again and retry on what you read.
+- **Whole sets**: some updates replace everything they hold (a menu's links, a form's `fields` and `statuses`, a data
+  list's `fields`, a workflow's actions, a section's settings). Read first and send back everything you keep. To change
+  one form field or status, or one data list field, send `field_changes` or `status_changes` instead. Each tool's
   description says when this applies.
 - **Pages of results**: most list tools take `page` (from 1) and `per_page` (1 to 100, 25 by default), and answer
   `items`, `page`, `per_page`, `total` and `next_page` (null on the last page). The exceptions: `list_activity` pages
   with `before` (the `next_before` it answered); `list_placeholders`, `list_site_health_runs` and
   `list_submission_notes` take `page` only (notes come 50 a page), and `find_visitor_data` too (25 a page); `list_newsletter_audiences` and
-  `list_template_variants` answer everything at once.
+  `list_template_variants` answer everything at once. `list_entries` answers a rich text, HTML, multi-line text or
+  structure value as `{"omitted": true, "chars": N}` unless `fields` names it; `get_entry` answers every value whole.
 
 ## Answers
 
@@ -195,17 +199,18 @@ A refusal comes back in one of three ways:
 | HTTP 429 `too_many_attempts` "Too many failed attempts. Try again in a minute." | 20 refused sign-ins in a minute from one address, token or connection, or 20 calls a minute on a website scheduled for deletion | Wait a minute, then fix the token |
 | HTTP 429 | More than 120 requests in a minute from one token or connection | Wait, then slow down |
 | HTTP 400, JSON-RPC -32600 "Send one request at a time: each call names its own website, so a batch is refused." | A connection sent a batch | Send one request per call |
-| JSON-RPC -32602 "Tool [name] is not available to this token: it needs …" | Your access does not allow the tool, or it needs May publish | Ask the person for that access |
+| JSON-RPC -32602 "Tool [name] is not available to this token: …" | Your access does not allow the tool, or it needs May publish | Ask the person for that access |
 | JSON-RPC -32602 "Tool [name] is available only to an app connected to the person's account …" | An account tool called with a site access token | Use a signed-in connection |
 | JSON-RPC -32602 "Tool [create_website] is available only to an app connected with "Everything your role allows". …" | `create_website` on a narrower connection | Connect the app again with that access |
 | Tool error "Name the website to work on as "website" …" | A connection's call named no website it reaches | Use an id from `list_websites` |
 | Tool error naming an editor and a time | Someone has the record open in the panel | Try again after that time |
 | Tool error about a conflict or a version | The record changed since it was read | Read it again, then retry |
 | Tool error "Not found." | No record with that id on this website | Check the id with the matching `list_*` tool |
-| Tool error "Too many requests. Try again in N s." | A limit the panel's own action has too (theme writes, imports, webhook tests) | Wait that long |
+| Tool error "Too many requests. Try again in N s." | A limit the panel's own action has too (theme writes, imports, webhook tests, domain checks, privacy lookups, upload links) | Wait that long |
+| Tool error "Another export or import is still running for this website." or "… waiting for its confirmation: commit or cancel it first." | A transfer is running, or the import limits below | Wait with `get_transfer_status`, or commit or cancel the waiting import |
 | Tool error "The cache was cleared several times just now. Try again in N s." | `purge_page_cache` past 6 a minute for the website, shared with the panel's Clear cache | Wait that long |
 | Tool error "page_cache: Caching is off for this website, so there is nothing to clear." | `purge_page_cache` while the website's cache or the platform's is off, or the website is temporary | Nothing to do: no page is stored |
-| Tool error "Too many site health checks. Try again later." | `run_site_health` past its hourly limit for the person, on the website or across their websites, shared with the panel's check | Try again later |
+| Tool error "Too many site health checks. Try again later." | `run_site_health` past 6 runs an hour on the website or 20 an hour across the person's websites, shared with the panel's check | Try again later |
 
 ## Limits
 
@@ -214,6 +219,15 @@ A refusal comes back in one of three ways:
 - **Lists**: up to 100 items a page.
 - **Bulk tools**: up to 100 ids a call; `bulk_set_submission_status` up to 500.
 - **Page cache**: up to 50 pages never cached; `purge_page_cache` 6 a minute per website.
+- **Uploads**: files up to 10 MB (a font up to 5 MB) go in a call (`upload_media`, `replace_media`, `upload_font`,
+  `upload_theme_asset`, `import_theme`); a larger file, or one with no public address, goes through `create_upload` (a
+  video up to 100 MB, a theme ZIP up to 50 MB), whose link takes one `PUT` within 10 minutes and works once (a second
+  `PUT` answers 409). Upload `PUT`s are limited to 30 a minute.
+- **Imports and exports**: one runs at a time per website. One import may wait for confirmation per list (a data
+  list's entries, the redirects or the newsletter subscribers), and five per website. A waiting import blocks no other
+  export or import and expires a day after it last changed; commit or cancel one to start another.
+- **Preview links**: a token keeps its five newest theme-draft preview links (`create_preview_link`, and
+  `create_page_preview_link` with `"draft": true`), and a connection five per website; older ones stop opening.
 - **Tokens**: up to 10 live site access tokens per person per website.
 - **Apps**: up to 10 connected apps per person, each reaching up to 100 websites.
 
