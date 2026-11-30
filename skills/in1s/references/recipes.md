@@ -56,7 +56,8 @@ step that writes is marked **live** or **draft**.
 A page can sit under another page (`/about/team`) or under an entry of a data list whose entries have pages
 (`/tools/app/how-it-works`). Its address in each language is the parent's address there, then its own slug.
 
-1. Find the parent. A page: `list_routes` (`search` takes a title, or an address or URL pasted whole). An entry:
+1. Find the parent. A page: `list_routes` with `search`: a title, or an address or URL pasted whole (with or
+   without its language prefix), which answers the one page it opens. An entry:
    `list_data_lists` for a list whose entries have pages (`pageConfig` `both` or `entry_only`), then `list_entries`
    with that list's id.
 2. `suggest_slug` `{"type": "route", "parent": {"type": "page", "id": <id>}, "text": {...}}`: a slug free among that
@@ -196,6 +197,9 @@ explicit confirmation that they hold that consent.
 2. Each issue names its `fix` target (route, entry, data_list, menu, redirect, media, theme_editor, theme_code,
    settings) with ids. Use the matching tool: `update_seo`, `update_media` (alt text), `update_menu`, `create_redirect`,
    `update_sections`.
+   `latest.summary.capped` names what a check left unchecked because of a bound. `old_links` there means links that
+   may lead to a page that moved were not all followed (a check follows a limited number); a link to a page's current
+   address is always checked. Say so in your report rather than calling the site clean.
 3. `list_placeholders` finds stand-in text and empty pictures. Ask the person for the real content.
 4. Run `run_site_health` again to confirm, once, after all fixes. Checks run one at a time, about 6 an hour per
    website.

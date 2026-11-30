@@ -12,6 +12,8 @@
 - Theme development: a route file may name `parent` and a one-segment `slug` ("Pages a theme ships").
 - The nested-page recipe covers publishing and checking the live address, finding a parent entry, the language
   prefix an address leaves out, and every reason a page is unreachable with its fix (`address_taken` included).
+- A pasted address in `list_routes` `search` answers the one page it opens; a page's copy keeps each language's slug
+  with `-copy`; site health's `summary.capped` (`old_links`) says what a check did not follow (recipes, tool map).
 
 ## 1.11.0 — 2026-11-29
 

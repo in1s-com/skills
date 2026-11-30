@@ -37,9 +37,9 @@ may publish · **irreversible** = cannot be undone from in1s.
 
 | Tool | What it does |
 |---|---|
-| `list_routes` / `get_route` | The site's own pages (about, pricing…), with `editingBy` lock, each page's `addresses` per language and its `parent`; an unreachable page's `unreachableReason`, `unreachableBlocker` and `unreachableIn`. `list_routes` `search` takes a title or a pasted address or URL; `notBeneath` leaves a page and its branch out. |
+| `list_routes` / `get_route` | The site's own pages (about, pricing…), with `editingBy` lock, each page's `addresses` per language and its `parent`; an unreachable page's `unreachableReason`, `unreachableBlocker` and `unreachableIn`. `list_routes` `search` takes a title, or a pasted address or URL (which answers the one page it opens); `notBeneath` leaves a page and its branch out. |
 | `create_route` / `update_route` | Create/change a page. `parent` (a page or an entry, or `null`) plus a one-segment slug per language makes its address; leave `path` out (it only names the template). A new `parent` on `update_route` moves the page and its branch; old addresses redirect. A new page is a draft (a 404 to visitors) unless `isPublished: true`. Its template `templates/route.{path}.json` (each `/` as `-`; `templateWritten` names it) is written to the **published** theme. |
-| `duplicate_route` | Copy a page as an unpublished draft, under the same parent. |
+| `duplicate_route` | Copy a page as an unpublished draft, under the same parent, each language's slug with `-copy` added. |
 | `set_routes_published` / `set_routes_search_visibility` / `trash_routes` | Bulk, up to 100 ids. |
 | `trash_route` / `restore_route` | Single page trash and restore. Trashing a page makes the pages beneath it unreachable until it is restored. The page's template file stays in the theme; a restore applies the active theme's settings for a page it ships at that path. |
 | `create_page_preview_link` | Time-limited link to a page as saved, published or draft. With `draft: true` it also shows the theme draft on that page (one such link per session; it counts as one of the token's preview links). |
@@ -171,7 +171,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | `list_domains` / `get_domain_dns_records` / `check_domain` | Custom domains and the DNS records the person must add. |
 | `add_domain` | Connect a custom domain once its records are in place. Ask first. **gated** |
 | `remove_domain` | The site stops answering at that domain at once. **gated** |
-| `run_site_health` / `get_site_health` / `list_site_health_runs` | Broken links, missing SEO and alt text, translations, theme problems, each with where to fix it. One check at a time; about 6 runs an hour per website. |
+| `run_site_health` / `get_site_health` / `list_site_health_runs` | Broken links, missing SEO and alt text, translations, theme problems, each with where to fix it. `summary.capped` names what a bound left unchecked (`old_links`: links that may lead to a moved page, not all followed). One check at a time; about 6 runs an hour per website. |
 | `get_site_analytics` / `export_site_analytics` | Cookieless visitor analytics. |
 | `export_data` / `import_data` / `set_import_mapping` / `commit_import` / `cancel_import` / `get_transfer_status` | CSV/XLSX/JSON export; import with a dry run before commit. One export or import worked on at a time per site (an import waiting for confirmation does not count); one waiting import per list and five per site; ten imports a minute. |
 | `list_record_versions` / `get_record_version` | History of pages, forms, workflows, menus, redirects, site files, popups, data lists, media and settings. |
