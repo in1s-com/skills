@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.10.0"
+  version: "1.11.0"
   homepage: https://in1s.com
 ---
 
@@ -271,6 +271,30 @@ These come from `get_liquid_reference`; read its full list for the rest.
   word-by-word splitting that separates letters of one word. Wrap phone numbers and Latin codes in `<span dir="ltr">`.
 - A new storefront language: the site gets it first (`update_settings` `locale`), then the theme
   (`add_theme_language`, then `update_translations`).
+
+## Pages a theme ships
+
+A route file (`routes/<name>.json`) makes a page when the theme is installed. It can put that page under a parent,
+so its address is the parent's address plus its own slug in every language:
+
+```json
+{
+  "path": "tools/app/how-it-works",
+  "title": { "en": "How it works" },
+  "parent": { "data_list": "tools", "entry": "app" },
+  "slug": "how-it-works"
+}
+```
+
+- `"parent": {"route": "<path of another route file>"}` names a page, `{"data_list": "<list handle>", "entry":
+  "<key>"}` an entry the theme seeds: the key is the slug of the seed entry's title in any of its languages (`"App"`
+  gives `app`).
+- `"slug"` is one segment; without it the page's slug is the last segment of `path`. `path` still names the template
+  (`templates/route.tools-app-how-it-works.json`).
+- The parent applies when the page is created; a page the site already has is never moved. A parent the site cannot
+  use leaves the page at the top level, and the owner is told why. A `parent` of another shape, or a `slug` that is
+  more than one segment, is refused by the theme's validation.
+- Link to a shipped page with `in1s://routes/handle:{handle}`: it prints the page's nested address in each language.
 
 ## Assets
 

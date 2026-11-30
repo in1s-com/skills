@@ -37,13 +37,13 @@ may publish · **irreversible** = cannot be undone from in1s.
 
 | Tool | What it does |
 |---|---|
-| `list_routes` / `get_route` | The site's own pages (about, pricing…), with `editingBy` lock. |
-| `create_route` / `update_route` | Create/change a page. A new page is a draft (a 404 to visitors) unless `isPublished: true`. Its template `templates/route.{path}.json` is written to the **published** theme. |
-| `duplicate_route` | Copy a page as an unpublished draft. |
+| `list_routes` / `get_route` | The site's own pages (about, pricing…), with `editingBy` lock, each page's `addresses` per language and its `parent`; an unreachable page's `unreachableReason`, `unreachableBlocker` and `unreachableIn`. `list_routes` `search` takes a title or a pasted address or URL; `notBeneath` leaves a page and its branch out. |
+| `create_route` / `update_route` | Create/change a page. `parent` (a page or an entry, or `null`) plus a one-segment slug per language makes its address; leave `path` out (it only names the template). A new `parent` on `update_route` moves the page and its branch; old addresses redirect. A new page is a draft (a 404 to visitors) unless `isPublished: true`. Its template `templates/route.{path}.json` is written to the **published** theme. |
+| `duplicate_route` | Copy a page as an unpublished draft, under the same parent. |
 | `set_routes_published` / `set_routes_search_visibility` / `trash_routes` | Bulk, up to 100 ids. |
-| `trash_route` / `restore_route` | Single page trash and restore. The page's template file stays in the theme; a restore applies the active theme's settings for a page it ships at that path. |
+| `trash_route` / `restore_route` | Single page trash and restore. Trashing a page makes the pages beneath it unreachable until it is restored. The page's template file stays in the theme; a restore applies the active theme's settings for a page it ships at that path. |
 | `create_page_preview_link` | Time-limited link to a page as saved, published or draft. With `draft: true` it also shows the theme draft on that page (one such link per session; it counts as one of the token's preview links). |
-| `suggest_slug` / `check_slug` | Free URL slugs in every language / is this slug free. |
+| `suggest_slug` / `check_slug` | Free URL slugs in every language / is this slug free. For a page, pass its `parent`: a slug is unique among one parent's pages. |
 | `update_seo` | Search title, description, share image, noindex of an entry, list or page. **live** |
 | `list_menus` / `create_menu` / `update_menu` | Menus; `update_menu` with `links` replaces every link. **live** |
 | `delete_menu` | No trash. **irreversible** |
@@ -110,7 +110,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | Tool | What it does |
 |---|---|
 | `get_draft_status` | What the shared draft holds, who wrote each file, `changedUnderneath`, `may_publish`. |
-| `render_page` | A page as the DRAFT theme renders it: sections, text, images, links, errors. By `path` an unpublished page answers 404; by `route_id` or `entry_id` it renders. Text only: no layout, CSS or motion. Needs theme edit or code. |
+| `render_page` | A page as the DRAFT theme renders it: sections, text, images, links, errors. By `path` (an address; another language's with its prefix) an unpublished page answers 404; by `route_id` (at its address in the default language) or `entry_id` it renders. Text only: no layout, CSS or motion. Needs theme edit or code. |
 | `create_preview_link` | 24-hour read-only link to the draft. Show it to the person. The token keeps its five newest preview links; older ones stop. |
 | `list_preview_links` / `revoke_preview_link` | Open preview links, including ones shared with clients. |
 | `publish_draft` | Make the whole shared draft live. **live, gated** |

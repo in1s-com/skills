@@ -33,10 +33,13 @@ step that writes is marked **live** or **draft**.
 ## A new page (route)
 
 1. `suggest_slug` `{"type": "route", "text": {"l10n": true, "en": "Pricing"}}`: a free slug in every language.
-2. `create_route` `{"path": "pricing", "title": {"l10n": true, "en": "Pricing"}, "slugs": <from 1>}`.
-   A new page is a **draft** unless `isPublished` is `true`: visitors get a 404 until it is published. Its template
-   `templates/route.pricing.json` is written to the published theme; the answer's `templateWritten` says so.
-3. `get_theme_catalog` to choose sections, then `get_template` `{"template": "route.pricing.json"}`.
+2. `create_route` `{"title": {"l10n": true, "en": "Pricing"}, "slugs": <from 1>}`. Leave `path` out: it only names
+   the page's template file, and a free one is chosen. A new page is a **draft** unless `isPublished` is `true`:
+   visitors get a 404 until it is published. Its template (here `templates/route.pricing.json`) is written to the
+   published theme; the answer's `templateWritten` names it, and `addresses` says where the page answers in each
+   language.
+3. `get_theme_catalog` to choose sections, then `get_template` with the template `templateWritten` named
+   (`{"template": "route.pricing.json"}`).
 4. `upsert_section` for each section, with `base_version` from step 3. **draft**
 5. Check it with `render_page` `{"route_id": <route id>}`, which renders the draft page with the theme draft. Then
    `create_page_preview_link` `{"id": <route id>, "draft": true}`: one link shows the new page with its new sections.
@@ -47,6 +50,34 @@ step that writes is marked **live** or **draft**.
 7. To add it to navigation: `list_menus`, then `update_menu` with every existing link plus
    `{"id": <new number>, "parentId": null, "title": {"l10n": true, "en": "Pricing"}, "object": {"type": "route_link", "value": <route id>}}`.
    The other link types are `frontpage_link`, `data_list_link`, `data_list_entry_link` and `http_link`. **live**
+
+## A page beneath another page or an entry
+
+A page can sit under another page (`/about/team`) or under an entry of a data list whose entries have pages
+(`/tools/app/how-it-works`). Its address in each language is the parent's address there, then its own slug.
+
+1. Find the parent: `list_routes` (`search` takes a title, or an address or URL pasted whole) or `list_entries`.
+2. `suggest_slug` `{"type": "route", "parent": {"type": "page", "id": <id>}, "text": {...}}`: a slug free among that
+   parent's pages (a slug is unique only among the pages of one parent). `check_slug` takes the same `parent`.
+3. `create_route` `{"title": {...}, "parent": {"type": "page", "id": <id>}, "slugs": <from 2>}`, or
+   `{"type": "entry", "id": <entry id>}` for an entry. No `path`. Each slug is ONE segment. A language you give no
+   slug gets the first slug you gave. The answer's `addresses` and `parent` show where it landed; `warnings` names each
+   language whose slug was taken there and saved with a suffix (`guide-1`).
+4. To build `/legal/privacy`, create "Legal" first, then "Privacy" with Legal as its `parent`. At most four pages
+   in one chain.
+5. **Moving** a page: `update_route` `{"id": <id>, "parent": {...}}`, or `"parent": null` for the top level. The page
+   and every page beneath it change address in every language, and their old addresses redirect to the new ones. Tell
+   the person before you move a page that is live. Leaving `parent` out keeps the page where it is, and changing
+   `path` only renames the template file: the address stays.
+6. Link to it with `in1s://routes/{id}` (or `handle:{handle}`), in menus with a `route_link`: never a typed path.
+
+**Unreachable pages.** While a page's parent is in the trash, deleted, or has no page of its own in a language (its
+list has no entry pages, or no slug there), the page has no address there: visitors get a 404, it leaves the
+sitemap, and `get_route` answers `url: null`, `unreachableReason`, `unreachableBlocker` (the page, entry or list to
+fix, and whether it is in the trash, gone or has no page) and `unreachableIn` (each language it is unreachable in).
+Trashing a parent therefore takes every page beneath it offline. Fix the blocker (restore it, turn its list's entry
+pages on, give it a slug in that language) or move the page; the address comes back by itself. `get_site_health`
+reports such a page as `unreachable_page`.
 
 ## A blog post or any data list entry
 

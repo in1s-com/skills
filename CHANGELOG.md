@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.12.0 — 2026-11-30
+
+- Nested pages: a page can sit under another page or under an entry of a data list with entry pages. Its address in
+  each language is the parent's address plus its own one-segment slug. `create_route` takes `parent` and needs no
+  `path` (it only names the template file); `update_route` with a new `parent` moves the page and the pages beneath it,
+  and their old addresses redirect. Answers carry `addresses`, `parent` and, for a page with no address,
+  `unreachableReason`, `unreachableBlocker` and `unreachableIn`; `warnings` names a slug saved with a suffix.
+  `suggest_slug` and `check_slug` take `parent`; `list_routes` takes `search` (a pasted address works) and
+  `notBeneath` (SKILL.md, recipes, tool map).
+- Theme development: a route file may name `parent` and a one-segment `slug` ("Pages a theme ships").
+
 ## 1.11.0 — 2026-11-29
 
 - Forms: each submission is emailed to the people who can see the form's submissions (`email_team`, on by default, off

@@ -4,7 +4,7 @@ description: Use when the user wants to build, edit, run or connect a website on
 license: MIT
 metadata:
   author: in1s
-  version: "1.9.0"
+  version: "1.10.0"
   homepage: https://in1s.com
 ---
 
@@ -93,7 +93,7 @@ includes.
 - **Links to the site's own pages** use references, so they follow the visitor's language and survive slug changes:
   `in1s://routes/handle:{handle}`, `in1s://routes/{id}`, `in1s://data-lists/{handle}`,
   `in1s://data-lists/{handle}/{slug}`. They work in `url` settings and fields, and in `<a href>` inside richtext.
-  Don't type `/about`. On a multilingual site entries often have a different slug per language, so a typed English
+  A page reference prints the page's address, nested or not, and follows it when the page moves. Don't type `/about`. On a multilingual site entries often have a different slug per language, so a typed English
   path printed on the Arabic page reaches the entry only through a redirect. In menus, use a page, list or entry link
   rather than a custom (`http_link`) one: a custom path gets only the language prefix.
 - **These replace the whole set**, so read first and send back everything you keep:
@@ -108,6 +108,11 @@ includes.
   - `update_chat_button`;
   - each part you pass to `update_popup`.
 - **One settings section per call**: `update_settings` refuses a call that names two sections.
+- **Nested pages are built with `parent`, never with slashes.** A page's address is its parent's address, then its own
+  one-segment slug, in each language: under the entry at `/tools/app`, a page with the slug `guide` is at
+  `/tools/app/guide`. A slug with `/` is refused, and a `path` is not an address: it only names the page's template
+  file, so leave it out of `create_route`. Read where a page answers from `addresses` (one per language, `null` where it
+  has none). Details: [references/recipes.md](references/recipes.md) "A page beneath another page or an entry".
 - **Concurrency**: theme writes take `base_version` or `base_versions` from the last read, and `update_form` /
   `update_data_list` take `base_version`, the `version` that `get_form` / `get_data_list` answered (it covers the whole
   form or list, its settings as well as its fields). A conflict means someone else saved in between: read again, merge,
