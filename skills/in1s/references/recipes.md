@@ -56,13 +56,21 @@ step that writes is marked **live** or **draft**.
 A page can sit under another page (`/about/team`) or under an entry of a data list whose entries have pages
 (`/tools/app/how-it-works`). Its address in each language is the parent's address there, then its own slug.
 
-1. Find the parent: `list_routes` (`search` takes a title, or an address or URL pasted whole) or `list_entries`.
+1. Find the parent. A page: `list_routes` (`search` takes a title, or an address or URL pasted whole). An entry:
+   `list_data_lists` for a list whose entries have pages (`pageConfig` `both` or `entry_only`), then `list_entries`
+   with that list's id.
 2. `suggest_slug` `{"type": "route", "parent": {"type": "page", "id": <id>}, "text": {...}}`: a slug free among that
    parent's pages (a slug is unique only among the pages of one parent). `check_slug` takes the same `parent`.
 3. `create_route` `{"title": {...}, "parent": {"type": "page", "id": <id>}, "slugs": <from 2>}`, or
    `{"type": "entry", "id": <entry id>}` for an entry. No `path`. Each slug is ONE segment. A language you give no
-   slug gets the first slug you gave. The answer's `addresses` and `parent` show where it landed; `warnings` names each
-   language whose slug was taken there and saved with a suffix (`guide-1`).
+   slug gets the first slug you gave. The answer's `addresses` and `parent` show where it landed: an address has NO
+   language prefix (the default language serves `/<address>`, another `/<language>/<address>`). `warnings` names
+   each language whose slug was taken there and saved with a suffix (`guide-1`).
+   The page is a **draft** (a 404 to visitors) unless you send `"isPublished": true`.
+   Check it with `render_page` `{"route_id": <id>}`, then show it with `create_page_preview_link`
+   `{"id": <id>, "draft": true}`. When the person approves, publish it with `set_routes_published`
+   `{"ids": [<id>], "published": true}` (and `publish_draft` for any section changes), then confirm the live address
+   with `render_page` `{"path": "/<the default language's address>"}`, or `"/<language>/<address>"` for another.
 4. To build `/legal/privacy`, create "Legal" first, then "Privacy" with Legal as its `parent`. At most four pages
    in one chain.
 5. **Moving** a page: `update_route` `{"id": <id>, "parent": {...}}`, or `"parent": null` for the top level. The page
@@ -71,13 +79,20 @@ A page can sit under another page (`/about/team`) or under an entry of a data li
    `path` only renames the template file: the address stays.
 6. Link to it with `in1s://routes/{id}` (or `handle:{handle}`), in menus with a `route_link`: never a typed path.
 
-**Unreachable pages.** While a page's parent is in the trash, deleted, or has no page of its own in a language (its
-list has no entry pages, or no slug there), the page has no address there: visitors get a 404, it leaves the
-sitemap, and `get_route` answers `url: null`, `unreachableReason`, `unreachableBlocker` (the page, entry or list to
-fix, and whether it is in the trash, gone or has no page) and `unreachableIn` (each language it is unreachable in).
-Trashing a parent therefore takes every page beneath it offline. Fix the blocker (restore it, turn its list's entry
-pages on, give it a slug in that language) or move the page; the address comes back by itself. `get_site_health`
-reports such a page as `unreachable_page`.
+**Unreachable pages.** A page with no address in a language is unreachable there: visitors get a 404 and it
+leaves the sitemap. `get_route` answers `unreachableReason`, `unreachableBlocker` (the page, entry or list to fix,
+with its `state`) and `unreachableIn` (each language it is unreachable in), and `url: null` when that is the default
+language. Trashing a parent therefore takes every page beneath it offline. The reasons and their fixes:
+
+| `unreachableReason` | Why | Fix |
+|---|---|---|
+| `parent_trashed` | A page, entry or list above it is in the trash | Restore it (`restore_route`, `restore_entry`, `restore_data_list`) |
+| `parent_missing` | Its parent was deleted | Move the page (`update_route` `parent`) |
+| `parent_has_no_page` | The parent has no page in that language: its list shows no entry pages, or the list, entry or page above has no slug there | Turn the list's entry pages on, or give it a slug in that language |
+| `too_deep` | More than four pages in the chain | Move the page higher |
+| `address_taken` | The page has no slug in that language, and another page under the same parent (the blocker, state `holds_address`) already answers at the address it would fall back to | Give the page its own slug in that language (`update_route` `slugs`) |
+
+The address then comes back by itself. `get_site_health` reports such a page as `unreachable_page`.
 
 ## A blog post or any data list entry
 

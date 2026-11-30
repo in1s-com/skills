@@ -9,7 +9,7 @@ such as comments, and search. Field ids in the examples are illustrative: read t
 |---|---|---|
 | `/<list slug>` | `data-list.<handle>.json` | the list's `pageConfig` is `both` or `listing_only` |
 | `/<list slug>/<entry slug>` | `entry.<handle>.json`, or `entry.<handle>.<suffix>.json` when the entry has a `templateSuffix` | `pageConfig` is `both` or `entry_only`, and the entry is published |
-| `/<page path>` | `route.<path>.json` with each `/` as `-` (`legal/privacy` → `route.legal-privacy.json`), or `route.<path>.<variant>.json` | the route is published |
+| `/<page address>` (its parent's address, then its slug) | `route.<path>.json`, `<path>` the page's internal name with each `/` as `-` (`legal/privacy` → `route.legal-privacy.json`), or `route.<path>.<variant>.json` | the route is published and has an address |
 | `/search` | `search.json` | always |
 
 A missing template falls back by dropping its last dot-segment:

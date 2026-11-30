@@ -111,8 +111,8 @@ includes.
 - **Nested pages are built with `parent`, never with slashes.** A page's address is its parent's address, then its own
   one-segment slug, in each language: under the entry at `/tools/app`, a page with the slug `guide` is at
   `/tools/app/guide`. A slug with `/` is refused, and a `path` is not an address: it only names the page's template
-  file, so leave it out of `create_route`. Read where a page answers from `addresses` (one per language, `null` where it
-  has none). Details: [references/recipes.md](references/recipes.md) "A page beneath another page or an entry".
+  file, so leave it out of `create_route`. Read where a page answers from `addresses`: one per language, `null` where
+  it has none, and with NO language prefix (the default language serves `/<address>`, another `/<language>/<address>`). Details: [references/recipes.md](references/recipes.md) "A page beneath another page or an entry".
 - **Concurrency**: theme writes take `base_version` or `base_versions` from the last read, and `update_form` /
   `update_data_list` take `base_version`, the `version` that `get_form` / `get_data_list` answered (it covers the whole
   form or list, its settings as well as its fields). A conflict means someone else saved in between: read again, merge,

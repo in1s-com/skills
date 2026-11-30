@@ -10,6 +10,8 @@
   `suggest_slug` and `check_slug` take `parent`; `list_routes` takes `search` (a pasted address works) and
   `notBeneath` (SKILL.md, recipes, tool map).
 - Theme development: a route file may name `parent` and a one-segment `slug` ("Pages a theme ships").
+- The nested-page recipe covers publishing and checking the live address, finding a parent entry, the language
+  prefix an address leaves out, and every reason a page is unreachable with its fix (`address_taken` included).
 
 ## 1.11.0 — 2026-11-29
 

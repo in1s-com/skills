@@ -280,6 +280,7 @@ so its address is the parent's address plus its own slug in every language:
 ```json
 {
   "path": "tools/app/how-it-works",
+  "handle": "how-it-works",
   "title": { "en": "How it works" },
   "parent": { "data_list": "tools", "entry": "app" },
   "slug": "how-it-works"
@@ -287,14 +288,16 @@ so its address is the parent's address plus its own slug in every language:
 ```
 
 - `"parent": {"route": "<path of another route file>"}` names a page, `{"data_list": "<list handle>", "entry":
-  "<key>"}` an entry the theme seeds: the key is the slug of the seed entry's title in any of its languages (`"App"`
-  gives `app`).
+  "<key>"}` an entry the theme seeds: the key is the slug of the seed entry's title in one of the title's languages
+  (`"App"` gives `app`); when the site's owner later renames the entry, the theme's key still finds it.
 - `"slug"` is one segment; without it the page's slug is the last segment of `path`. `path` still names the template
   (`templates/route.tools-app-how-it-works.json`).
 - The parent applies when the page is created; a page the site already has is never moved. A parent the site cannot
-  use leaves the page at the top level, and the owner is told why. A `parent` of another shape, or a `slug` that is
+  use leaves the page at the top level, addressed by its `path` (its `slug` is not used there), and the owner is told
+  why. A `parent` of another shape, or a `slug` that is
   more than one segment, is refused by the theme's validation.
-- Link to a shipped page with `in1s://routes/handle:{handle}`: it prints the page's nested address in each language.
+- Link to a shipped page by its file's `handle`, here `in1s://routes/handle:how-it-works`: it prints the page's nested
+  address in each language.
 
 ## Assets
 
