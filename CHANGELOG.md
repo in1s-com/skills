@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.0 — 2026-11-30
+
+- Slugs are saved in lower case and `check_slug` judges them so; a save, a copy or a restore from history that stores
+  a slug under another name answers `renamed` by language beside `warnings` (SKILL.md, tool map).
+- A save kept without its template ("Saved, … could not be written") is finished with the update tool the error
+  names and no change, never by creating, copying or restoring it again (SKILL.md "Errors").
+- `address_taken`: the blocker's `published` says whether visitors can see the page that holds the address (recipes).
+- Theme development: how an `in1s://data-lists/{handle}/{slug}` link finds its entry, published entries only.
+
 ## 1.12.0 — 2026-11-30
 
 - Nested pages: a page can sit under another page or under an entry of a data list with entry pages. Its address in

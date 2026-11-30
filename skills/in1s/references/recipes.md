@@ -91,7 +91,7 @@ language. Trashing a parent therefore takes every page beneath it offline. The r
 | `parent_missing` | Its parent was deleted | Move the page (`update_route` `parent`) |
 | `parent_has_no_page` | The parent has no page in that language: its list shows no entry pages, or the list, entry or page above has no slug there | Turn the list's entry pages on, or give it a slug in that language |
 | `too_deep` | More than four pages in the chain | Move the page higher |
-| `address_taken` | The page has no slug in that language, and another page under the same parent (the blocker, state `holds_address`) already answers at the address it would fall back to | Give the page its own slug in that language (`update_route` `slugs`) |
+| `address_taken` | The page has no slug in that language, and another page under the same parent (the blocker, state `holds_address`; its `published` says whether visitors can see it, and a draft holds the address all the same) already answers at the address it would fall back to | Give the page its own slug in that language (`update_route` `slugs`) |
 
 The address then comes back by itself. `get_site_health` reports such a page as `unreachable_page`.
 

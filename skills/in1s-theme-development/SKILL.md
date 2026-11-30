@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.11.0"
+  version: "1.12.0"
   homepage: https://in1s.com
 ---
 
@@ -103,7 +103,11 @@ keeps the preview.
   `in1s://routes/handle:download`, `in1s://data-lists/blog-posts`, `in1s://data-lists/blog-posts/{slug}`. This works
   in `url` settings **and** inside `richtext` settings (`<a href="in1s://data-lists/services/seo">`): on an Arabic page
   both print the Arabic URL. A typed `/services/seo` gets only the `/ar` prefix, and an entry whose Arabic slug differs
-  then answers through a redirect at best. `{slug}` may be the entry's slug in any language.
+  then answers through a redirect at best. `{slug}` opens the published entry whose address is that slug in the
+  language of the page being viewed, else in the site's default language, else in another of the site's languages; if
+  two or more published entries have it only in other languages, the one your theme created with that title wins,
+  otherwise the link leads nowhere; if no published entry has that address, the link opens the published entry your
+  theme created with that title, even after the owner renamed it. A link never opens an unpublished entry.
 - **Image and video settings** take a media library **uuid** (`list_media`, `upload_media_from_url`). An address there
   is kept but shows nothing; the answer's `normalized` reports it as `media_external`.
 - **Real facts only**: prices, plan features, dates, phone numbers, addresses, testimonials and statistics come from

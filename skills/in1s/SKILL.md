@@ -4,7 +4,7 @@ description: Use when the user wants to build, edit, run or connect a website on
 license: MIT
 metadata:
   author: in1s
-  version: "1.10.0"
+  version: "1.11.0"
   homepage: https://in1s.com
 ---
 
@@ -108,6 +108,10 @@ includes.
   - `update_chat_button`;
   - each part you pass to `update_popup`.
 - **One settings section per call**: `update_settings` refuses a call that names two sections.
+- **Slugs are saved in lower case** (`Über-Uns` becomes `über-uns`), and `check_slug` judges them the same way. A slug
+  another record already has is saved with a suffix (`team-1`): a save, a copy or a restore from history then answers
+  `renamed`, `{"<language>": {"asked", "saved", "filled"}}` (`filled` is true when the server made the slug for a
+  language you left out), beside the same sentences in `warnings`. Read it and tell the person the URL that changed.
 - **Nested pages are built with `parent`, never with slashes.** A page's address is its parent's address, then its own
   one-segment slug, in each language: under the entry at `/tools/app`, a page with the slug `guide` is at
   `/tools/app/guide`. A slug with `/` is refused, and a `path` is not an address: it only names the page's template
@@ -178,6 +182,7 @@ never in a loop. Site health checks run one at a time, about 6 an hour per websi
 | Conflict / version mismatch | The record changed since you read it | Read again, merge, retry once |
 | Refused, names an editor and a time | Someone has it open in the panel | Tell the person; try after that time |
 | Publish refused: `changedUnderneath` | The live file changed after the draft edit | `read_theme_file` with `view: "published"`, merge, `write_theme_file` with that `versionId` |
+| An error that starts "Saved" and says the record's own layout or template could not be written | The record IS saved; only its template file is missing for now (it shows with the theme's default layout) | Never create, copy or restore it again (that makes a duplicate). Call the update tool the error names (`update_route`, `update_data_list` or `update_entry`, with its ids) with no change: that writes the template. If the error says to contact support, tell the person |
 | HTTP 429 | 120 requests a minute per token or connection | Slow down and batch |
 | "The cache was cleared several times just now. Try again in N s." from `purge_page_cache` | At most 6 a minute per website | Wait a minute; a purge is never needed after a change |
 | `unavailable` on a website | Plan paused, suspended, scheduled for deletion, or access ended | Report the reason; don't retry |

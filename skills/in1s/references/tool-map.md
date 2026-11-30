@@ -27,11 +27,11 @@ may publish · **irreversible** = cannot be undone from in1s.
 | `check_data_list_handle` / `suggest_data_list_handle` | Is a handle free / which one would it get. |
 | `trash_data_list` / `restore_data_list` | Trash (pages go offline) and bring back with its entries. A restore adds what the active theme ships for that handle; a theme switch or update leaves a trashed list in the trash. |
 | `list_entries` / `get_entry` | Entries of one list; `data` is keyed by the list's field ids. `list_entries` answers long values (rich text, HTML, multi-line text, structure rows) as `{"omitted": true, "chars": N}`: name the field ids you need in `fields` (`[]` for none) for their full values, or read the entry with `get_entry`. |
-| `create_entry` / `update_entry` | Create (published unless `isPublished: false`) / change only what you send. **live** |
+| `create_entry` / `update_entry` | Create (published unless `isPublished: false`) / change only what you send. A slug saved with a suffix is answered in `renamed`. **live** |
 | `duplicate_entry` | Copy as an unpublished draft. |
 | `set_entries_published` / `trash_entries` | Bulk, up to 100 ids. **live** |
 | `trash_entry` / `restore_entry` / `reorder_entries` | Single-entry trash, restore, manual order. |
-| `list_entry_versions` / `get_entry_version` / `restore_entry_version` | An entry's history and undo. |
+| `list_entry_versions` / `get_entry_version` / `restore_entry_version` | An entry's history and undo; a restore answers `renamed` for a slug another entry now has. |
 
 ## Pages, URLs and navigation
 
@@ -175,5 +175,5 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | `get_site_analytics` / `export_site_analytics` | Cookieless visitor analytics. |
 | `export_data` / `import_data` / `set_import_mapping` / `commit_import` / `cancel_import` / `get_transfer_status` | CSV/XLSX/JSON export; import with a dry run before commit. One export or import worked on at a time per site (an import waiting for confirmation does not count); one waiting import per list and five per site; ten imports a minute. |
 | `list_record_versions` / `get_record_version` | History of pages, forms, workflows, menus, redirects, site files, popups, data lists, media and settings. |
-| `restore_record_version` | Undo for pages, forms, workflows, menus, redirects, site files and popups only. |
+| `restore_record_version` | Undo for pages, forms, workflows, menus, redirects, site files and popups only. A page answers `renamed` for a slug another page now has, and `warnings` when its old parent can no longer hold it (it stays where it is). |
 | `delete_trashed_*` | Delete ONE item already in the trash for good (route, form, popup, data list, entry, media, site file). **irreversible** |
