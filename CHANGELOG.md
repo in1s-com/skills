@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.17.0 — 2026-12-01
+
+- `restore_entry` answers `entriesBeneathRestored` and `pagesBeneathRestored`, `restore_route` answers
+  `pagesBeneathRestored`: how many came back with it, as a trash answers how many went (tool map).
+- `get_entry_version` answers each side's `parent`, and `differences` names `parent` when restoring the version would
+  move the entry (tool map).
+- A new data list may not take the handle `parent`, `children`, `depth` or `ancestors`: a theme reads those names on
+  every entry (tool map); the theme skill says `validate_theme` refuses such a handle in `data-lists/*.json`.
+
 ## 1.16.0 — 2026-12-01
 
 - Page cache: a query parameter the page never reads (`utm_source`, `gclid`, `fbclid`) now gets the page cached for its

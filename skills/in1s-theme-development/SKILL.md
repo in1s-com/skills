@@ -338,7 +338,8 @@ of that seed's title in one of its languages):
 
 Parents are created first; a `parent` on a flat list, one naming no seed or two, a loop or a chain past 4 is refused by
 `validate_theme`. Link to a nested entry by its key path: `in1s://data-lists/catalogue/tools/drills`. A page (route file)
-can never sit under an entry of a hierarchical list.
+can never sit under an entry of a hierarchical list. A list's handle may not be `parent`, `children`, `depth` or
+`ancestors` (every entry answers those names itself): `validate_theme` refuses it.
 
 ## Assets
 
