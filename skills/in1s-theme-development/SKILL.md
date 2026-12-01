@@ -218,6 +218,9 @@ These come from `get_liquid_reference`; read its full list for the rest.
   the clock alone (`'now' | date` with minutes, a countdown) can be up to 10 minutes old, and live counts
   (`form.submissions_count`, the `submissions_*` filters) up to 5 seconds. A visitor with a cart or a session always gets
   their own page, but never print per-visitor or per-moment values into the HTML for everyone: read them in the browser.
+  A page is cached per value of each query parameter it reads, so read one by name (`request.query.page`):
+  `request.query_string`, a loop over `request.query` or `request.query.size` make the page vary on every parameter,
+  tracking codes included, and each ad's link renders afresh. `?nocache` on any URL shows the page as it renders now.
 - **A filter argument takes no filters, and neither does a tag argument.** Use `{% assign %}` first:
   `{% assign handle = section.settings.form | default: 'contact' %}{% form handle %}…{% endform %}`. A filter inside a
   `{% for %}` expression is ignored.

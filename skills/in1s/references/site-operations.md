@@ -76,8 +76,9 @@ purge is never needed after a change.
 | `update_page_cache` | `enabled` and `excluded_paths` together (the list is replaced). A path starts with `/`, has no `?`, `#` or spaces; `/account*` covers `/account` and everything under `/account/`; `/*` is refused (set `enabled` false). Leave out the language (a path starting with one of the site's language codes is refused): `/checkout` covers every language's `/checkout`; a page whose address differs per language needs each address. At most 50. |
 | `purge_page_cache` | Clears every stored page of the site; refused while caching is off; at most 6 a minute per website, shared with the panel's button. Recorded in the activity log. |
 
-Never cached, whatever the settings: a visitor with a cart or a session, previews, search, and any request with a
-query parameter the site does not use (such as `utm_source`).
+Never cached, whatever the settings: a visitor with a cart or a session, previews, search, and any URL with
+`?nocache` (any value), which shows the page as it renders now. A query parameter the page never reads (`utm_source`,
+`gclid`, `fbclid`) gets the page cached for its path; one it reads (`page`, a list filter) gets a page per value.
 
 ## Newsletter
 

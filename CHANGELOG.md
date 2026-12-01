@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.16.0 — 2026-12-01
+
+- Page cache: a query parameter the page never reads (`utm_source`, `gclid`, `fbclid`) now gets the page cached for its
+  path instead of skipping the cache; one it reads gets a page per value. `?nocache` on any URL shows the page as it
+  renders now (`get_page_cache`, site operations).
+- Theme skill: read a query parameter by name (`request.query.page`); `request.query_string`, a loop over
+  `request.query` or its `size` make the page vary on every parameter.
+
 ## 1.15.0 — 2026-12-01
 
 - Nested data list entries: a list with `hierarchical: true` lets an entry sit under another entry of the same list,
