@@ -54,7 +54,9 @@ step that writes is marked **live** or **draft**.
 ## A page beneath another page or an entry
 
 A page can sit under another page (`/about/team`) or under an entry of a data list whose entries have pages
-(`/tools/app/how-it-works`). Its address in each language is the parent's address there, then its own slug.
+(`/tools/app/how-it-works`). Its address in each language is the parent's address there, then its own slug. An entry
+of a hierarchical list (`get_data_list` `hierarchical: true`) holds only entries, never pages: see
+"A nested catalogue" below.
 
 1. Find the parent. A page: `list_routes` with `search`: a title, or an address or URL pasted whole (with or
    without its language prefix), which answers the one page it opens. An entry:
@@ -83,7 +85,8 @@ A page can sit under another page (`/about/team`) or under an entry of a data li
 **Unreachable pages.** A page with no address in a language is unreachable there: visitors get a 404 and it
 leaves the sitemap. `get_route` answers `unreachableReason`, `unreachableBlocker` (the page, entry or list to fix,
 with its `state`) and `unreachableIn` (each language it is unreachable in), and `url: null` when that is the default
-language. Trashing a parent therefore takes every page beneath it offline. The reasons and their fixes:
+language. Trashing a parent page or entry takes the pages beneath it to the trash with it (restoring it brings them
+back); trashing a data list leaves the pages under its entries unreachable. The reasons and their fixes:
 
 | `unreachableReason` | Why | Fix |
 |---|---|---|
@@ -94,6 +97,49 @@ language. Trashing a parent therefore takes every page beneath it offline. The r
 | `address_taken` | The page has no slug in that language, and another page under the same parent (the blocker, state `holds_address`; its `published` says whether visitors can see it, and a draft holds the address all the same) already answers at the address it would fall back to | Give the page its own slug in that language (`update_route` `slugs`) |
 
 The address then comes back by itself. `get_site_health` reports such a page as `unreachable_page`.
+
+## A nested catalogue (entries inside entries)
+
+For categories, sub-categories and products in ONE list, each entry's address continuing its parent's
+(`/catalogue/tools/drills/cordless-drill`). The rules:
+
+- An entry's parent is always an entry of the SAME list, and only in a list with `hierarchical: true`.
+- At most 4 levels in one chain, counting the entries beneath the one you place.
+- An entry cannot go under itself or under one of its own descendants; a parent in the trash is refused.
+- No page (`create_route` `parent`) can sit under an entry of a hierarchical list: its entries hold only entries.
+  Use a flat list if pages must hang under its entries.
+- `hierarchical` cannot be turned on while pages sit under the list's entries, nor off while any entry sits under
+  another (both count the trash; `get_data_list` `nestedEntriesCount`). Changing it changes no address.
+- An entry's address = the list's URL segment / its ancestors' slugs / its own slug, per language. Slugs are unique
+  among siblings, so the same slug may repeat under different parents; a clash is saved with `-1` and reported in
+  `warnings` / `renamed`.
+- Moving an entry moves its whole branch; old addresses keep redirecting. Trashing takes the branch (and the pages
+  beneath) along; restoring brings it back; a restore under a parent in the trash is refused. Deleting an entry for
+  good deletes the trashed entries beneath it.
+- The listing page (and `data_lists.<handle>` in Liquid) shows the TOP level only; each entry's page lists its own
+  children through `entry.children`.
+
+1. `create_data_list` with `name`, `handle: "catalogue"`, `routePrefix: "catalogue"`, `pageConfig: "both"`,
+   `hierarchical: true`, the fields, and `slugs` per language for the list's URL segment. **live**
+2. Top level (categories): `create_entry` with no `parent`, e.g. "Tools" (slug `tools`).
+3. Second level: `create_entry` with `parent: {"id": <Tools id>}`, e.g. "Drills": it answers `addresses`
+   `catalogue/tools/drills`.
+4. Third level (products): `create_entry` with `parent: {"id": <Drills id>}` →
+   `catalogue/tools/drills/cordless-drill`. Before each, `suggest_slug` with `type: "data-list-entry"`, `list_id`
+   and `parent` gives a free slug in every language.
+5. Read back: `list_entries` with `parent: "top"`, then with each id, to walk the tree (`childrenCount` says which
+   rows have children). Check each entry's `addresses` and that `unreachableReason` is null.
+6. Order each level with `reorder_entries` (`parent` = that level).
+7. To reorganise: `update_entry` `parent` (`list_entries` `notBeneath: <entry id>` lists the valid targets). Read
+   `warnings` after each move. There is no bulk move tool: move one entry at a time.
+8. In the theme, read the tree with `entry.parent`, `entry.ancestors`, `entry.depth` and `entry.children`
+   (`get_liquid_reference`), never by parsing URLs: a breadcrumb from `ancestors`, the level below from
+   `{% paginate entry.children.entries by 12 %}`. Children use the list's entry template; tell levels apart by
+   `entry.depth`.
+
+If `get_entry` answers `unreachableReason`, follow its fix: `parent_trashed` restore the entry above;
+`parent_has_no_page` turn the list's entry pages on, or give the entry above a slug in that language; `too_deep`
+move the entry higher; `address_taken` give the entry its own slug in that language.
 
 ## A blog post or any data list entry
 

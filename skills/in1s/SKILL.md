@@ -4,7 +4,7 @@ description: Use when the user wants to build, edit, run or connect a website on
 license: MIT
 metadata:
   author: in1s
-  version: "1.11.0"
+  version: "1.12.0"
   homepage: https://in1s.com
 ---
 
@@ -117,6 +117,10 @@ includes.
   `/tools/app/guide`. A slug with `/` is refused, and a `path` is not an address: it only names the page's template
   file, so leave it out of `create_route`. Read where a page answers from `addresses`: one per language, `null` where
   it has none, and with NO language prefix (the default language serves `/<address>`, another `/<language>/<address>`). Details: [references/recipes.md](references/recipes.md) "A page beneath another page or an entry".
+- **Entries inside entries need a `hierarchical` list.** In such a list an entry's `parent` is another entry of the
+  same list (`{"id": …}`, or `null` for the top level), at most 4 deep; its address continues its parent's. Its
+  entries never hold pages, its listing shows the top level, and a trash or a move takes the whole branch along.
+  Details: [references/recipes.md](references/recipes.md) "A nested catalogue (entries inside entries)".
 - **Concurrency**: theme writes take `base_version` or `base_versions` from the last read, and `update_form` /
   `update_data_list` take `base_version`, the `version` that `get_form` / `get_data_list` answered (it covers the whole
   form or list, its settings as well as its fields). A conflict means someone else saved in between: read again, merge,

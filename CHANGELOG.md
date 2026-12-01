@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.15.0 — 2026-12-01
+
+- Nested data list entries: a list with `hierarchical: true` lets an entry sit under another entry of the same list,
+  at most 4 deep, its address continuing its parent's. `create_entry` / `update_entry` take `parent` (a new one moves
+  the branch; old addresses redirect), `list_entries` reads one level (`parent`, `childrenCount`, `notBeneath`),
+  `reorder_entries` orders one level, `get_entry` answers the tree and why an entry cannot be reached, and
+  `check_slug` / `suggest_slug` judge an entry's slug among its siblings (tool map). No page can sit under an entry of
+  such a list, and `hierarchical` cannot be turned off while entries are nested. The recipes gain "A nested catalogue".
+- Trash follows the tree: trashing a page or an entry takes the pages and entries beneath it along, restoring brings
+  them back, a restore under a parent in the trash is refused, and deleting for good takes the trashed ones beneath.
+- Theme skill: `entry.parent`, `entry.ancestors`, `entry.depth`, `entry.children`, the top-level listing of a
+  hierarchical list, a theme's `"hierarchical": true` list with seeds under seeds, and `in1s://data-lists/<handle>/<key path>` links.
+
 ## 1.14.0 — 2026-12-01
 
 - `list_redirects` takes `language` and `kind` (`permanent`, `temporary`, `attention`), and each item says what needs

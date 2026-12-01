@@ -9,6 +9,7 @@ such as comments, and search. Field ids in the examples are illustrative: read t
 |---|---|---|
 | `/<list slug>` | `data-list.<handle>.json` | the list's `pageConfig` is `both` or `listing_only` |
 | `/<list slug>/<entry slug>` | `entry.<handle>.json`, or `entry.<handle>.<suffix>.json` when the entry has a `templateSuffix` | `pageConfig` is `both` or `entry_only`, and the entry is published |
+| `/<list slug>/<parent slug>/…/<entry slug>` (a hierarchical list) | the same entry template, at every level | as above, and every entry above it has an address in that language |
 | `/<page address>` (its parent's address, then its slug) | `route.<path>.json`, `<path>` the page's internal name with each `/` as `-` (`legal/privacy` → `route.legal-privacy.json`), or `route.<path>.<variant>.json` | the route is published and has an address |
 | `/search` | `search.json` | always |
 
@@ -45,7 +46,13 @@ entry's SEO. The theme does not print them itself.
 51 onward: `{% paginate X.entries by N %}`, with N from 1 to 250.
 
 **Previous and next entry:** `entry.previous` and `entry.next` are the published entries either side in the list's own
-order (blank at the ends). Use them for "older / newer post" links; never loop a list to find the neighbours.
+order (blank at the ends), in a hierarchical list among the entries under the same parent. Use them for "older /
+newer post" links; never loop a list to find the neighbours.
+
+**A hierarchical list** (`get_data_list` `hierarchical: true`): its listing (`data_list.entries`,
+`data_lists['handle'].entries`) is the TOP level. `entry.parent`, `entry.ancestors` (top first), `entry.depth` and
+`entry.children` (a list object: `{% paginate entry.children.entries by 12 %}` on the entry's own page) read the tree;
+see the skill's "Entries inside entries".
 
 ```liquid
 {%- if entry.previous -%}<a href="{{ entry.previous.url }}">{{ entry.previous.title | escape }}</a>{%- endif -%}
@@ -93,7 +100,7 @@ Each item of `data_list.filters` is `{id, param, label, type, active_value, opti
 `id`, `title`, `slug` (the page language's), `handle` (the slug in the site's default language, the same on every
 language's page; match an entry across languages by `handle` or `id`), `url`, `markdown_url` (its page's Markdown copy), `markdown` (its own text fields as Markdown), `published_at`,
 `created_at`, `updated_at`, `seo_title`, `seo_description`, `seo_noindex` (hidden from search engines),
-`template_suffix`, `data_list`, `referenced_by`. Each field is `entry.<field id>`; a built-in name
+`template_suffix`, `data_list`, `referenced_by`, `parent`, `ancestors`, `depth`, `children`. Each field is `entry.<field id>`; a built-in name
 wins over a field with the same id unless the built-in is blank. `published_at` is the creation time; give the list a
 `date` field for a publication date an editor controls.
 

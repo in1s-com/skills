@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.12.0"
+  version: "1.13.0"
   homepage: https://in1s.com
 ---
 
@@ -302,6 +302,40 @@ so its address is the parent's address plus its own slug in every language:
   more than one segment, is refused by the theme's validation.
 - Link to a shipped page by its file's `handle`, here `in1s://routes/handle:how-it-works`: it prints the page's nested
   address in each language.
+
+## Entries inside entries (hierarchical lists)
+
+A list with `"hierarchical": true` lets its entries sit under entries of the same list, at most 4 deep; each entry's
+address continues its parent's (`/catalogue/tools/drills`). Read the tree in Liquid, never by parsing URLs:
+
+- `entry.parent` (blank at the top level), `entry.ancestors` (top first: a breadcrumb), `entry.depth` (0 at the top),
+  `entry.children` (a list object of its published children: `.entries`, `.entries_count`, `.filters`, paging).
+  On the page's own entry `children` follows the request's `?page=`, sort and filters
+  (`{% paginate entry.children.entries by 12 %}`); on any other entry it is its first 50. A draft ancestor's `url` is
+  blank, so link a breadcrumb item only when `url != blank`. On a flat list these are blank, empty and 0.
+- `data_list.entries` / `data_lists.<handle>.entries` of a hierarchical list is the TOP level; `entry.previous` /
+  `entry.next` are siblings.
+- Children render with the list's entry template; tell levels apart with `entry.depth` or `entry.parent`.
+- A field with the id `parent`, `ancestors`, `depth` or `children` keeps its own value; avoid those ids and list handles.
+
+A theme ships such a list in `data-lists/<handle>.json` with `"hierarchical": true` (applied when the list is created;
+a theme update never changes it), and a seed sits under another seed of the same file with `"parent": "<key>"` (the slug
+of that seed's title in one of its languages):
+
+```json
+{
+  "handle": "catalogue",
+  "hierarchical": true,
+  "seed_entries": [
+    { "title": "Tools" },
+    { "title": "Drills", "parent": "tools" }
+  ]
+}
+```
+
+Parents are created first; a `parent` on a flat list, one naming no seed or two, a loop or a chain past 4 is refused by
+`validate_theme`. Link to a nested entry by its key path: `in1s://data-lists/catalogue/tools/drills`. A page (route file)
+can never sit under an entry of a hierarchical list.
 
 ## Assets
 
