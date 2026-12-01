@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.1 — 2026-12-01
+
+- `check_slug` / `suggest_slug` refuse a `parent` the save would refuse (an entry of a hierarchical list as a page's
+  parent, the record's own branch, past four levels) with the save's own message, where they answered as for any
+  parent (tool map).
+- `list_entries` `parent` naming no entry of the list is refused instead of answering an empty level (tool map).
+
 ## 1.17.0 — 2026-12-01
 
 - `restore_entry` answers `entriesBeneathRestored` and `pagesBeneathRestored`, `restore_route` answers
