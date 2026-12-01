@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.0 — 2026-12-01
+
+- `list_redirects` takes `language` and `kind` (`permanent`, `temporary`, `attention`), and each item says what needs
+  attention about it: a loop, one that never runs because a page answers its old path, one that leads nowhere, a
+  chain, or a language the site no longer has. It comes from the latest site health check, which now also reports a
+  redirect that never runs (`redirect_shadowed`) (tool map).
+
 ## 1.13.0 — 2026-11-30
 
 - Slugs are saved in lower case and `check_slug` judges them so; a save, a copy or a restore from history that stores

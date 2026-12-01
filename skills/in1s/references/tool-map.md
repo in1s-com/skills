@@ -47,7 +47,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 | `update_seo` | Search title, description, share image, noindex of an entry, list or page. **live** |
 | `list_menus` / `create_menu` / `update_menu` | Menus; `update_menu` with `links` replaces every link. **live** |
 | `delete_menu` | No trash. **irreversible** |
-| `list_redirects` / `create_redirect` / `update_redirect` | Manual redirects. **live** |
+| `list_redirects` / `create_redirect` / `update_redirect` | Manual redirects. **live**. `list_redirects` takes `language` (those that fire in it) and `kind` (`permanent`, `temporary`, `attention`); each item's `attention` says why it needs fixing (`loop`, `never_runs`, `broken_target`, `chain`, `removed_language`), from the latest `get_site_health` check |
 | `delete_redirect` | No trash. **irreversible** |
 | `list_site_files` / `get_site_file` / `put_site_file` | Fixed-address files: robots.txt, ads.txt, .well-known/*. Needs `base_version` to replace. **live** |
 | `trash_site_file` / `restore_site_file` | Trash and restore one of your site files. |
