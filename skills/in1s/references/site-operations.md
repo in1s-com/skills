@@ -121,7 +121,11 @@ Form notifications, workflow emails and newsletter confirmations come from the p
    otherwise the domain's A (IPv4) or AAAA (IPv6) record, changed to the matching value in `records`, or removed when
    `records` has none of that kind. Then `check_domain`.
 
-Once secure, the custom domain becomes the site's main address. `update_settings` `hsts` (custom domains only; needs the
+Once secure, the custom domain becomes the site's main address, and by default a page visit on the in1s address (or
+any other domain of the site) is sent there with a 301; whatever is still served off the main address says noindex.
+`update_settings` `mainAddressRedirect: {enabled}` (needs the domains edit permission) turns the 301 off so every
+address serves the site; search engines are still told to index only the main address. Previews, `render_page` and
+form submissions are never redirected. `update_settings` `hsts` (custom domains only; needs the
 domains edit permission) makes browsers insist on HTTPS for a year: only for domains that will always have it.
 
 ## Analytics

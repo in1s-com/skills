@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.18.0 — 2026-12-02
+
+- Once a custom domain is secure, a page visit on the site's other addresses is sent to it with a 301 by default, and
+  what is still served off the main address says noindex; `update_settings` `mainAddressRedirect: {enabled}` turns the
+  301 off (site operations, tool map).
+
 ## 1.17.1 — 2026-12-01
 
 - `check_slug` / `suggest_slug` refuse a `parent` the save would refuse (an entry of a hierarchical list as a page's
