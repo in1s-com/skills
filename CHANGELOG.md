@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.19.0 — 2026-12-02
+
+- `update_settings` `maintenanceMode`: a key you leave out keeps its stored value, so a message alone no longer unlocks
+  a locked site (tool map).
+- `update_entry`: a structure row sent with its `_id` keeps the sub-fields it leaves out (`null` clears one); a new or
+  changed row missing a required sub-field is refused. `create_entry` / `update_entry` answer long values by size, a
+  structure's with `rowIds`, as `list_entries` now also does (tool map).
+- `read_theme_file` takes `offset` and `limit` (lines) and answers `totalLines` (tool map).
+
 ## 1.18.0 — 2026-12-02
 
 - Once a custom domain is secure, a page visit on the site's other addresses is sent to it with a 301 by default, and
