@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.13.0"
+  version: "1.14.0"
   homepage: https://in1s.com
 ---
 
@@ -233,6 +233,8 @@ These come from `get_liquid_reference`; read its full list for the rest.
   (`'مرحبا بك' | handle` is `مرحبا-بك`).
 - **Bracket lookups work as in Shopify**: `a[i]['b']`, `h['x.y']` (one key with a dot), `a[-1]` (the last item).
   `a['size']` is a key named `size`; `a.size` is the count.
+- **`strip_html` leaves one space where a block tag was** (`<p>One.</p><p>Two.</p>` is `One. Two.`; Shopify gives
+  `One.Two.`), none for an inline tag (`<a>x</a>,` is `x,`), and decodes entities: print it through `| escape`.
 - **Paths go through `route_url`**: `{{ '/contact' | route_url }}`. A literal `href="/contact"` sends visitors of
   another language to the default one.
 - **`data_list.entries` is one page** (`page_size`, 12 unless set). Wrap the loop in

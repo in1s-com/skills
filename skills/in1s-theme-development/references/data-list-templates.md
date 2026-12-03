@@ -31,7 +31,8 @@ A template file names its sections:
 ```
 
 The page's title, description, share image, canonical link, language alternates and noindex come from the list's or
-entry's SEO. The theme does not print them itself.
+entry's SEO. The theme does not print them itself. A listing's page after the first is canonical at its own page
+(`?page=N`; after a filter link's value, `?tags=news&page=2`), so `canonical_url` needs no paging added.
 
 ## Three ways to reach a list
 

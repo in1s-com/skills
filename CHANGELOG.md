@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.19.1 — 2026-12-03
+
+- Structure fields: a row sent with its `_id` keeps the sub-fields it leaves out, the answer's `rowIds`, and required
+  sub-fields (field values).
+- `strip_html` leaves one space at a block tag and none at an inline one (theme development, engine rules).
+- A listing's page after the first is canonical at `?page=N` (data list templates).
+
 ## 1.19.0 — 2026-12-02
 
 - `update_settings` `maintenanceMode`: a key you leave out keeps its stored value, so a message alone no longer unlocks

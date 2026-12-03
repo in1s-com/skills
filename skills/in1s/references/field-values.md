@@ -11,8 +11,8 @@ What `create_data_list` / `update_data_list` take as `fields`, and what `create_
   `{"author": [12]}` or `{"author": [{"id": 12}]}`. A reference key put in `data` is stored without a check, and
   the site never shows it.
 - On `update_entry`, `data` is merged one level deep: fields you leave out keep their values. Inside a translatable
-  value only the languages you send change, and a language sent as `null` is removed. A structure's rows are replaced
-  as a whole (see "Structure fields").
+  value only the languages you send change, and a language sent as `null` is removed. A structure's list of rows is
+  replaced as sent, and a row sent with its `_id` keeps the sub-fields it leaves out (see "Structure fields").
 - Strings are trimmed, and `""` becomes `null`. To remove one language, send it as `null`, not `""`.
 - A non-required field accepts `null` (empty). A required field counts as missing when it is `null`, `""`, `[]`, or a
   translatable map with every language empty. `false` counts as a value.
@@ -81,10 +81,15 @@ else the first language that has one. This runs in the background shortly after 
 - A translatable sub-field's value in each row is a language map:
   `{"_id": "r1", "question": {"l10n": true, "en": "Why?", "ar": "لماذا؟"}}`. A plain string is also accepted and reads
   the same in every language.
-- On `update_entry`, the rows you send replace the stored rows (their number and order). A row sent with its `_id`
-  keeps the languages of a translatable sub-field that you do not give, so
+- On `update_entry`, the rows you send replace the stored rows (their number and order): a stored row you leave out
+  is removed. A row sent with its `_id` keeps every sub-field it leaves out (send one as `null` to clear it) and the
+  languages of a translatable sub-field that you do not give, so
   `{"_id": "r1", "question": {"l10n": true, "fr": "Pourquoi ?"}}` changes only the French. A row without a known `_id`
-  is new.
+  is new. The answer gives the field as `{"omitted": true, "chars": N, "rowIds": [...]}`: the rows' `_id`s in order,
+  to name them in the next update (`get_entry` gives the values).
+- A sub-field with `"required": true` must hold a value in every new or changed row; such a row is refused, naming
+  it (`FAQ, row 2: Question is required.`). A stored row you send back unchanged is not judged, so an older entry still
+  saves when you change another field.
 
 ### Richtext sanitising
 
