@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.20.0 — 2026-12-04
+
+- Themes mark where a record's content is edited: `entry`, `data_list`, `route` and `site` answer `in1s_attributes`,
+  which the theme editor reads to offer "Edit entry", "Edit list", "Edit page" or "Edit in Website identity" (theme
+  development, engine rules).
+
 ## 1.19.1 — 2026-12-03
 
 - Structure fields: a row sent with its `_id` keeps the sub-fields it leaves out, the answer's `rowIds`, and required

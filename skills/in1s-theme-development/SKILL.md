@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.14.0"
+  version: "1.15.0"
   homepage: https://in1s.com
 ---
 
@@ -214,6 +214,13 @@ warning your change introduced.
 
 These come from `get_liquid_reference`; read its full list for the rest.
 
+- **Mark where a record's content is edited.** Text and images that come from the site's records cannot be changed in
+  the theme editor, so put the record's `in1s_attributes` on the element holding it: `{{ entry.in1s_attributes }}` on
+  each card, list item, search result and the entry page's article, `{{ data_list.in1s_attributes }}` on a list page's
+  header, `{{ route.in1s_attributes }}` on the page heading, `{{ site.in1s_attributes }}` on visible site name or
+  contact text. The editor then offers "Edit entry", "Edit list", "Edit page" or "Edit in Website identity" there. It
+  prints nothing for visitors and brings its own spaces (`<article class="card"{{ entry.in1s_attributes }}>`). Never on
+  a section's or block's root, which carries its own; a `{% form %}` is marked by the engine.
 - **Pages are cached for every visitor alike.** A published change shows on the next request. Output that moves with
   the clock alone (`'now' | date` with minutes, a countdown) can be up to 10 minutes old, and live counts
   (`form.submissions_count`, the `submissions_*` filters) up to 5 seconds. A visitor with a cart or a session always gets
