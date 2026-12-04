@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.21.0 — 2026-12-04
+
+- `add_newsletter_subscriber` refuses an address that unsubscribed itself (only the person's own sign-up brings it
+  back) and a bounced one (only erasing it in the panel starts over); every add waits for the person's confirmation,
+  on a single opt-in site too. Unsubscribing a bounced address changes nothing (site operations, tool map).
+- `upload_media` / `replace_media` store the type and extension of the file's bytes, not its name (tool map).
+
 ## 1.20.0 — 2026-12-04
 
 - Themes mark where a record's content is edited: `entry`, `data_list`, `route` and `site` answer `in1s_attributes`,

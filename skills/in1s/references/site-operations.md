@@ -83,10 +83,12 @@ Never cached, whatever the settings: a visitor with a cart or a session, preview
 ## Newsletter
 
 - **Subscribers:** `add_newsletter_subscriber` sends a confirmation email; the address joins only once its owner
-  confirms. An AI cannot subscribe anyone directly.
+  confirms. An AI cannot subscribe anyone directly. An address that unsubscribed itself is refused: only the
+  person's own sign-up on the website brings them back. A bounced one is refused too: only erasing it in the panel
+  starts over.
 - **Status:** `set_newsletter_subscriber_status` unsubscribes someone, or subscribes again someone the website
-  unsubscribed (see `ownerMaySubscribe` on `get_newsletter_subscriber`). Nobody is deleted: erasure is done in the
-  panel.
+  unsubscribed (see `ownerMaySubscribe` on `get_newsletter_subscriber`). Unsubscribing a bounced address changes
+  nothing: it is already off the list and stays `bounced`. Nobody is deleted: erasure is done in the panel.
 - **Double opt-in:** `update_newsletter_settings` `double_opt_in: false` lets anyone sign up any address. Email
   providers treat that as spam, and many countries forbid it. Only on the person's explicit request.
 - **Mailchimp or Brevo:** connect the tool in the panel (an API key cannot be set here). Then `list_newsletter_audiences`

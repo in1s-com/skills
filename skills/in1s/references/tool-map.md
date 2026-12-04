@@ -57,7 +57,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 | Tool | What it does |
 |---|---|
 | `list_media` / `get_media` | The library. Fields and theme settings take a file's **uuid**, not its url. |
-| `upload_media_from_url` / `upload_media` | Add an image or video (≤ 10 MB; URL preferred over base64). **live** |
+| `upload_media_from_url` / `upload_media` | Add an image or video (≤ 10 MB; URL preferred over base64). The stored type and extension follow the file's bytes, not its name. **live** |
 | `create_upload` | A one-time link to `PUT` one file over 10 MB (a video up to 100 MB, a theme ZIP up to 50 MB) or one with no public address: media, a font, a theme asset (**draft**) or a new theme (not made live). |
 | `update_media` | Alt text per language (≤ 125 chars), name, focal point. |
 | `replace_media` | New bytes, same uuid: changes it everywhere at once. |
@@ -160,7 +160,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | `get_page_cache` / `update_page_cache` / `purge_page_cache` | Page cache: on or off, pages never cached, the last 30 days' figures, clear it. **live** |
 | `get_chat_button` / `update_chat_button` | Chat button (WhatsApp, phone, email, Telegram, Messenger); send every argument back. **live** |
 | `list_popups` / `get_popup` / `get_popup_stats` / `create_popup` / `update_popup` / `duplicate_popup` / `enable_popup` / `disable_popup` / `trash_popup` / `restore_popup` | Popups and bars. |
-| `get_newsletter_settings` / `update_newsletter_settings` / `list_newsletter_subscribers` / `get_newsletter_subscriber` / `add_newsletter_subscriber` / `set_newsletter_subscriber_status` / `resend_newsletter_confirmation` | Newsletter; adding always sends a confirmation email. |
+| `get_newsletter_settings` / `update_newsletter_settings` / `list_newsletter_subscribers` / `get_newsletter_subscriber` / `add_newsletter_subscriber` / `set_newsletter_subscriber_status` / `resend_newsletter_confirmation` | Newsletter; adding always sends a confirmation email, and refuses an address that unsubscribed itself or bounced. |
 | `list_newsletter_audiences` / `set_newsletter_audience` / `sync_newsletter` / `list_newsletter_sync_log` | Mailchimp/Brevo sync (connecting the tool is panel-only). |
 | `get_email_settings` / `update_email_sender` / `set_sending_domain` / `check_sending_domain` / `remove_sending_domain` / `list_email_deliveries` | Sender name, reply-to, own sending domain, delivery log. |
 
