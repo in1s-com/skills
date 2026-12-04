@@ -232,6 +232,10 @@ These come from `get_liquid_reference`; read its full list for the rest.
   `{% assign handle = section.settings.form | default: 'contact' %}{% form handle %}…{% endform %}`. A filter inside a
   `{% for %}` expression is ignored.
 - **`{% render %}` is isolated**: pass everything the snippet needs as a parameter. `{% include %}` shares scope.
+- **A cleared setting is blank, as in Shopify.** A `text`, `textarea`, `richtext`, `inline_richtext`, `url`, `html` or
+  `liquid` setting the owner emptied prints nothing; its default shows only while it was never set. Guard each heading,
+  link and button that prints one, `{% if section.settings.heading != blank %}<h2>…</h2>{% endif %}`, so a cleared one
+  leaves no empty element.
 - **`block.id` is the block's key in its parent** (a static block's id is the one its `content_for 'block'` names), and
   it is unique only among its siblings. For an element id unique on the page, combine them:
   `{{ section.id }}-{{ block.id }}`, and a nested block adds its parent block's id.

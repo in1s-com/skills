@@ -104,8 +104,8 @@ Form notifications, workflow emails and newsletter confirmations come from the p
 
 - **Sender and replies:** `update_email_sender` sets the sender name (`from_name`, up to 100 characters) and
   `reply_to`.
-- **Own domain:** `set_sending_domain` `{"domain": "example.com", "local_part": "hello"}` answers the DNS records the
-  person must add. `check_sending_domain` verifies them, and mail switches only once every record is found. It needs
+- **Own domain:** `set_sending_domain` `{"domain": "example.com", "local_part": "hello"}` (leave `local_part` out to
+  keep the current address) answers the DNS records the person must add. `check_sending_domain` verifies them, and mail switches only once every record is found. It needs
   the plan's custom domains.
 - **Delivery log:** `list_email_deliveries` covers 90 days (sending, sent, delivered, failed, bounced, complained).
 

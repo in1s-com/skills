@@ -14,6 +14,9 @@ What `create_data_list` / `update_data_list` take as `fields`, and what `create_
   value only the languages you send change, and a language sent as `null` is removed. A structure's list of rows is
   replaced as sent, and a row sent with its `_id` keeps the sub-fields it leaves out (see "Structure fields").
 - Strings are trimmed, and `""` becomes `null`. To remove one language, send it as `null`, not `""`.
+  (Theme settings differ: in `update_sections`, `upsert_section` and `update_theme_settings`, a `text`, `textarea`,
+  `richtext`, `inline_richtext`, `url`, `html` or `liquid` setting keeps `""` as a blank, and `null` or leaving the
+  setting out gives the theme's default.)
 - A non-required field accepts `null` (empty). A required field counts as missing when it is `null`, `""`, `[]`, or a
   translatable map with every language empty. `false` counts as a value.
 - No field has a length limit of its own; only the request size (16 MB) bounds it.

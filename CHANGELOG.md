@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.22.0 — 2026-12-05
+
+- A cleared text-like setting stays blank, as in Shopify: `update_sections`, `upsert_section` and
+  `update_theme_settings` keep `""` for a `text`, `textarea`, `richtext`, `inline_richtext`, `url`, `html` or `liquid`
+  setting, and `null` or leaving it out gives the theme's default. Themes guard each heading, link and button that
+  prints one with `!= blank` (theme development, engine rules; field values).
+- Without CAPTCHA running, a form's workflow emails to an address a visitor typed are limited; a refused email fails
+  its step with the reason and the later steps still run. Workflow email also carries a plain-text part (forms and
+  workflows).
+- `update_settings` changes only the profile fields you give (leave `type` out to keep it); `set_sending_domain` keeps
+  the current address when `local_part` is left out (tool map, site operations).
+
 ## 1.21.0 — 2026-12-04
 
 - `add_newsletter_subscriber` refuses an address that unsubscribed itself (only the person's own sign-up brings it
