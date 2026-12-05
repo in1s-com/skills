@@ -206,8 +206,8 @@ Then add the keys:
   indentation.
 
 Then run `validate_theme`. Only `error`s block a publish: broken Liquid or JSON, a missing snippet or section file.
-`missing_root_attributes`, `missing_setting_marker`, `missing_translation` and `missing_schema_translation` are
-**warnings**. They do not stop a publish, but each one breaks the editor or a language for the person, so clear every
+`missing_root_attributes`, `missing_setting_marker`, `missing_record_marker`, `missing_translation` and
+`missing_schema_translation` are **warnings**. They do not stop a publish, but each one breaks the editor or a language for the person, so clear every
 warning your change introduced.
 
 ## Engine rules that differ from Shopify
@@ -220,7 +220,10 @@ These come from `get_liquid_reference`; read its full list for the rest.
   header, `{{ route.in1s_attributes }}` on the page heading, `{{ site.in1s_attributes }}` on visible site name or
   contact text. The editor then offers "Edit entry", "Edit list", "Edit page" or "Edit in Website identity" there. It
   prints nothing for visitors and brings its own spaces (`<article class="card"{{ entry.in1s_attributes }}>`). Never on
-  a section's or block's root, which carries its own; a `{% form %}` is marked by the engine.
+  a section's or block's root, which carries its own; a `{% form %}` is marked by the engine. Inside a
+  `{% for x in … .entries %}` put `{{ x.in1s_attributes }}` on each item's element: `validate_theme` warns
+  `missing_record_marker` for a loop over entries, or a section printing the page's `entry`, `route.title` or
+  `data_list.title`, with no marker. The page's own entry is still found by its text while editing, but a card is not.
 - **Pages are cached for every visitor alike.** A published change shows on the next request. Output that moves with
   the clock alone (`'now' | date` with minutes, a countdown) can be up to 10 minutes old, and live counts
   (`form.submissions_count`, the `submissions_*` filters) up to 5 seconds. A visitor with a cart or a session always gets

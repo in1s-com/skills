@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.0 — 2026-12-05
+
+- `validate_theme` warns `missing_record_marker`: a loop over entries that prints an entry's text without
+  `{{ x.in1s_attributes }}` on the item's element, or a section printing the page's `entry`, `route.title` or
+  `data_list.title` without its marker. The theme editor's "Edit entry / list / page" pills need the markers; the page's
+  own record is still found by its text while editing, but a card is not (theme development, engine rules).
+- The theme editor offers "Edit form" on a click on a form's labels and fields too.
+
 ## 1.22.0 — 2026-12-05
 
 - A cleared text-like setting stays blank, as in Shopify: `update_sections`, `upsert_section` and
