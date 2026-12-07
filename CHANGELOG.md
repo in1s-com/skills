@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.24.0 — 2026-12-07
+
+- A form's `capacity` holds for every way into a place: `set_submission_status`, `restore_submission`, a workflow's
+  `set_status` and `set_field`, and expiry rules are refused when no place is left, and `bulk_set_submission_status` lists
+  those submissions in `skipped`. With `count_field`, a submission must fit whole (forms and workflows, tool map).
+- `submission_expiry` rules follow `status_transitions`: a rule whose move they forbid is refused on save. A workflow
+  trigger's `conditions` must be an object (forms and workflows).
+- Date answers are stored in one spelling, and a date and time in the website's local time; what is refused (forms and
+  workflows).
+- Email and `http_request` templates read `site.name`, `site.timezone`, `site.permanent_domain` and `site.sender_email`
+  (forms and workflows).
+- Liquid: new filters `in_timezone` and `calendar_text`, and `site.timezone`; `date` supports more `%` codes and prints
+  the other text of a format as written (theme development, engine rules; data list templates).
+
 ## 1.23.0 — 2026-12-05
 
 - `validate_theme` warns `missing_record_marker`: a loop over entries that prints an entry's text without

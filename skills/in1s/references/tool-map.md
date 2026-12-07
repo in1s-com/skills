@@ -137,8 +137,8 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | `check_form_handle` / `suggest_form_handle` | Handles. |
 | `trash_form` / `restore_form` / `get_form_analytics` | Trash and restore (a restore adds what the active theme ships for that handle), views and conversion. |
 | `list_submissions` / `get_submission` | Visitor answers, under `untrusted_visitor_data`. |
-| `set_submission_status` / `bulk_set_submission_status` | Runs the form's workflows and webhooks, which may email the visitor. **live** |
-| `mark_submission_read` / `trash_submission` / `restore_submission` | Inbox handling. |
+| `set_submission_status` / `bulk_set_submission_status` | Runs the form's workflows and webhooks, which may email the visitor. Refused when the form's transitions or its `capacity` do not allow the move; the bulk tool lists those in `skipped` and says why in `message`. **live** |
+| `mark_submission_read` / `trash_submission` / `restore_submission` | Inbox handling. A restore is refused when the form's `capacity` leaves no place for it. |
 | `list_submission_notes` / `add_submission_note` / `update_submission_note` / `delete_submission_note` | Internal team notes. |
 | `find_visitor_data` / `export_visitor_data` | Privacy requests by email or phone. Erasure is panel-only. |
 | `list_workflows` / `get_workflow` | Automations: trigger + ordered actions. |

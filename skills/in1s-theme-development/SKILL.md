@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.15.0"
+  version: "1.16.0"
   homepage: https://in1s.com
 ---
 
@@ -249,6 +249,19 @@ These come from `get_liquid_reference`; read its full list for the rest.
   `a['size']` is a key named `size`; `a.size` is the count.
 - **`strip_html` leaves one space where a block tag was** (`<p>One.</p><p>Two.</p>` is `One. Two.`; Shopify gives
   `One.Two.`), none for an inline tag (`<a>x</a>,` is `x,`), and decodes entities: print it through `| escape`.
+- **In a `date` format with a `%` code, all other text prints as written**: `'%Y-%m-%dT%H:%M'` gives
+  `2026-12-01T14:30`. The combined codes work too (`%F`, `%T`, `%R`, `%r`, `%D`, `%c`, `%x`, `%X`), as do `%h`, `%u`,
+  `%L`, `%:z`, `%-e`, `%-k` and `%-l`. A code or flag the engine does not have (`%E`, `%^B`) prints as written. A format
+  with no `%` code is a PHP format (`'d/m/Y'`). Unlike Ruby, `%j` counts days from 0, `%C` is the two-digit year, `%U`
+  and `%W` are the ISO week, and `%-M` and `%-S` keep the leading zero. Month and day names follow the page's language.
+- **Moments print in UTC until they go through `in_timezone`**, which gives the website's time, or a named zone's
+  (`in_timezone: 'Europe/Berlin'`): `{{ entry.published_at | in_timezone | date: '%d %b %Y' }}`,
+  `{{ 'now' | in_timezone | date: '%H:%M' }}`. A form's date-and-time answer (`2026-12-01T14:30`) is already the
+  website's local time: print it with `date` alone. A date with no time comes back unchanged, and an unknown zone prints
+  nothing. `{{ site.timezone }}` is the zone's name (`Asia/Riyadh`), `UTC` when the site has none.
+- **`calendar_text` makes a value safe as one line of calendar (`.ics`) or contact card (`.vcf`) text**:
+  `SUMMARY:{{ entry.title | calendar_text }}`. It escapes backslashes, commas, semicolons and line breaks. It does not
+  escape HTML, and it is not for a quoted parameter (`CN="…"`) or an address after `mailto:`.
 - **Paths go through `route_url`**: `{{ '/contact' | route_url }}`. A literal `href="/contact"` sends visitors of
   another language to the default one.
 - **`data_list.entries` is one page** (`page_size`, 12 unless set). Wrap the loop in

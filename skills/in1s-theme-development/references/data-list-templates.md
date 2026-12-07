@@ -103,7 +103,8 @@ language's page; match an entry across languages by `handle` or `id`), `url`, `m
 `created_at`, `updated_at`, `seo_title`, `seo_description`, `seo_noindex` (hidden from search engines),
 `template_suffix`, `data_list`, `referenced_by`, `parent`, `ancestors`, `depth`, `children`. Each field is `entry.<field id>`; a built-in name
 wins over a field with the same id unless the built-in is blank. `published_at` is the creation time; give the list a
-`date` field for a publication date an editor controls.
+`date` field for a publication date an editor controls. These three times are in UTC: print them in the website's time
+with `{{ entry.published_at | in_timezone | date: '%B %d, %Y' }}`. A `date` field has no zone and needs only `date`.
 
 | Field type | Print it with |
 |---|---|
