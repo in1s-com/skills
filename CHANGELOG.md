@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.25.0 — 2026-12-07
+
+- Places left: `capacity.visitors_see` (`nothing`, `availability`, `number`), `GET /forms/{handle}/availability`, and the
+  `reason` of a submit the limit refuses. `capacity` is replaced whole on an update (forms and workflows, tool map).
+- Themes read the places left with `field.limited?`, `option.full?`, `option.remaining`, `form.capacity_full?` and
+  `form.capacity_remaining`, take every mark off when the places cannot be read, and declare `form_availability` (data
+  list templates).
+- A status can move a submission by itself after a time: `timeout` in `statuses` (forms and workflows).
+- `send_email` takes `attachments`: calendar invites, contact cards, CSV and text files; their names and limits, and when
+  a file is left out (forms and workflows).
+- Liquid: new filters `qr_code` for a page and `qr_image_url` for an email (theme development, engine rules; forms and
+  workflows).
+- A submissions CSV also puts the protecting `'` inside a cell, after a `;`, a tab or a line break (tool map).
+
 ## 1.24.0 — 2026-12-07
 
 - A form's `capacity` holds for every way into a place: `set_submission_status`, `restore_submission`, a workflow's

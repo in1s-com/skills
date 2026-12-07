@@ -4,7 +4,7 @@ description: Use when the user wants to build, edit, run or connect a website on
 license: MIT
 metadata:
   author: in1s
-  version: "1.16.0"
+  version: "1.17.0"
   homepage: https://in1s.com
 ---
 
@@ -197,7 +197,7 @@ never in a loop. Site health checks run one at a time, about 6 an hour per websi
 
 - Every tool, grouped by job: [references/tool-map.md](references/tool-map.md)
 - Data list fields and the value each type takes: [references/field-values.md](references/field-values.md)
-- Forms (field types, conditions, statuses, capacity, comments) and workflows (triggers, every action):
+- Forms (field types, conditions, statuses, capacity, places left, comments) and workflows (triggers, every action, files in an email):
   [references/forms-and-workflows.md](references/forms-and-workflows.md)
 - Popups, chat button, cookie consent, tracking, newsletter, email sending, domains, analytics, site files:
   [references/site-operations.md](references/site-operations.md)

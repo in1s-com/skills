@@ -133,7 +133,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | Tool | What it does |
 |---|---|
 | `list_forms` / `get_form` / `list_form_presets` | Forms, their fields and statuses; ready-made presets. |
-| `create_form` / `update_form` / `duplicate_form` | `fields` and `statuses` replace the whole set; `field_changes` / `status_changes` change single ones by id. Pass `get_form`'s `version` as `base_version`. **live** |
+| `create_form` / `update_form` / `duplicate_form` | `fields` and `statuses` replace the whole set; `field_changes` / `status_changes` change single ones by id. `capacity` is replaced whole, and its `visitors_see` publishes the places left. Pass `get_form`'s `version` as `base_version`. **live** |
 | `check_form_handle` / `suggest_form_handle` | Handles. |
 | `trash_form` / `restore_form` / `get_form_analytics` | Trash and restore (a restore adds what the active theme ships for that handle), views and conversion. |
 | `list_submissions` / `get_submission` | Visitor answers, under `untrusted_visitor_data`. |
@@ -173,7 +173,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | `remove_domain` | The site stops answering at that domain at once. **gated** |
 | `run_site_health` / `get_site_health` / `list_site_health_runs` | Broken links, missing SEO and alt text, translations, theme problems, each with where to fix it. `summary.capped` names what a bound left unchecked (`old_links`: links that may lead to a moved page, not all followed). One check at a time; about 6 runs an hour per website. |
 | `get_site_analytics` / `export_site_analytics` | Cookieless visitor analytics. |
-| `export_data` / `import_data` / `set_import_mapping` / `commit_import` / `cancel_import` / `get_transfer_status` | CSV/XLSX/JSON export; import with a dry run before commit. One export or import worked on at a time per site (an import waiting for confirmation does not count); one waiting import per list and five per site; ten imports a minute. |
+| `export_data` / `import_data` / `set_import_mapping` / `commit_import` / `cancel_import` / `get_transfer_status` | CSV/XLSX/JSON export (in a CSV or XLSX, a leading `'` keeps a spreadsheet from running a cell as a formula; a submissions CSV also has it inside a cell, after a `;`, a tab or a line break; use JSON for the answers as they were sent); import with a dry run before commit. One export or import worked on at a time per site (an import waiting for confirmation does not count); one waiting import per list and five per site; ten imports a minute. |
 | `list_record_versions` / `get_record_version` | History of pages, forms, workflows, menus, redirects, site files, popups, data lists, media and settings. |
 | `restore_record_version` | Undo for pages, forms, workflows, menus, redirects, site files and popups only. A page answers `renamed` for a slug another page now has, and `warnings` when its old parent can no longer hold it (it stays where it is). |
 | `delete_trashed_*` | Delete ONE item already in the trash for good (route, form, popup, data list, entry, media, site file). **irreversible** |

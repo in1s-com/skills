@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.16.0"
+  version: "1.17.0"
   homepage: https://in1s.com
 ---
 
@@ -262,6 +262,13 @@ These come from `get_liquid_reference`; read its full list for the rest.
 - **`calendar_text` makes a value safe as one line of calendar (`.ics`) or contact card (`.vcf`) text**:
   `SUMMARY:{{ entry.title | calendar_text }}`. It escapes backslashes, commas, semicolons and line breaks. It does not
   escape HTML, and it is not for a quoted parameter (`CN="…"`) or an address after `mailto:`.
+- **`qr_code` prints a text as a QR code**, an inline `<svg>`: `{{ canonical_url | qr_code: 'Link to this page' }}`. The
+  argument is its name for a screen reader. It is always black on white with a blank border, so it scans whatever the
+  theme's colours; size it with CSS. Blank text, or text over 500 bytes, prints nothing. In an email use `qr_image_url`,
+  the address of the same code as a PNG: `<img src="{{ reference_number | qr_image_url }}" alt="…">`.
+- **A form's options can show the places left** (`option.full?`, `option.remaining`): print a number only when it is not
+  nil, and never disable the selected option ([references/data-list-templates.md](references/data-list-templates.md),
+  "Places left").
 - **Paths go through `route_url`**: `{{ '/contact' | route_url }}`. A literal `href="/contact"` sends visitors of
   another language to the default one.
 - **`data_list.entries` is one page** (`page_size`, 12 unless set). Wrap the loop in

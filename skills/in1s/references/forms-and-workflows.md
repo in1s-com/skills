@@ -120,11 +120,29 @@ options per field, 50 repeater sub-fields. Any text answer is at most 65,535 cha
 - Every real status change runs the form's `form.status_changed` workflows and its webhooks. Setting the same status
   again runs nothing.
 
+### A status that moves by itself
+
+```json
+{"key": "awaiting", "label": {"l10n": true, "en": "Awaiting confirmation"}, "color": "orange", "timeout": {"minutes": 30, "to": "expired"}}
+```
+
+- **`timeout`** moves a submission that has been in the status for that long: a whole number of minutes, 1 to 525,600
+  (365 days), to another status of the form. It is checked every minute and runs the target status's workflows and
+  webhooks, so say what it will send before you add it.
+- **It counts from when the submission reached the status**; a `submission_expiry` rule counts from when it was sent.
+  Submissions already in the status when you add a timeout are not moved, and changed minutes apply to those that reach
+  it afterwards.
+- **Refused on save:** a move `status_transitions` forbids, a way back to the same status through other timeouts and
+  `submission_expiry` rules, and, with a `capacity` limit, a move from a status that takes no place into one that does.
+- **To keep or remove it:** on `update_form`, a status you send without `timeout` keeps the one it has, in `statuses` and
+  in `status_changes`. `"timeout": null` removes it.
+- When the target status is full, the submission stays and is tried again an hour later.
+
 ## Other form settings
 
 | Setting | Shape | What it does |
 |---|---|---|
-| `capacity` | `{"limit": 40, "count_statuses": ["confirmed"], "per_fields": ["day"], "count_field": "guests"}` | Refuses submissions past the limit. It counts only `count_statuses` (empty means all), per value of `per_fields` (for example per day), or sums `count_field` instead of counting. With `count_field`, a submission must fit whole: a party of 4 is refused when 3 places are left, and a negative quantity counts as 0. A half-filled session holds a place for 30 minutes. |
+| `capacity` | `{"limit": 40, "count_statuses": ["confirmed"], "per_fields": ["day"], "count_field": "guests", "visitors_see": "availability"}` | Replaced whole on an update: send every key you keep. Refuses submissions past the limit. It counts only `count_statuses` (empty means all), per value of `per_fields` (for example per day), or sums `count_field` instead of counting. With `count_field`, a submission must fit whole: a party of 4 is refused when 3 places are left, and a negative quantity counts as 0. A half-filled session holds a place for 30 minutes. While CAPTCHA does not run, a form takes at most 200 submissions whatever the limit. `visitors_see`: "Places left" below. |
 | `waitlist_config` | `{"status": "waitlist", "reference_field": "<entity_reference field>", "capacity_field": "<number field of that list>", "max_notify": 5}` | When the referenced entry's capacity rises above 0, up to `max_notify` waiting submissions fire `form.waitlist_available`. |
 | `submission_expiry` | `[{"when_status": "new", "after_hours": 48, "set_status": "cancelled"}]` | Moves stale submissions on, checked hourly. Each rule's move must be one `status_transitions` allows, or the save is refused. A submission whose target status is full stays where it is and is tried again at the next check. |
 | `session_config` | `{"enabled": true}` | Keeps a visitor's answers between visits (multi-step forms, carts). |
@@ -132,6 +150,43 @@ options per field, 50 repeater sub-fields. Any text answer is at most 65,535 cha
 | `public_listing` | `{"statuses": ["approved"], "fields": ["name", "message"]}` | Shows those submissions on the entry they reference (comments, reviews). A theme reads them with `submissions_for`. File, email and phone fields can never be listed. Moderate with `set_submission_status`. |
 | `newsletter_config` | `{"enabled": true, "email_field": "email", "consent_field": "<checkbox id>"}` | Adds submitters to the newsletter, after a confirmation email under double opt-in. With a consent checkbox, only those who tick it join. |
 | `redirect` | `{"type": "http_link", "value": "/thanks?ref={reference_number}"}` | Where the visitor goes after submitting. Types are `frontpage_link` (no value), `http_link` (a URL or `/path`; `{submission_id}` and `{reference_number}` are filled in), and `route_link`, `data_list_link`, `data_list_entry_link` (an id). |
+
+### Places left
+
+`capacity.visitors_see` is what anyone can read of the limit before sending the form. It publishes, so ask the person:
+
+| Value | Visitors can read |
+|---|---|
+| `nothing` (the default) | Nothing. |
+| `availability` | Which choices are full. |
+| `number` | How many places are left as well. |
+
+- **What the limit may be split by:** every `per_fields` field must be a `select`, `radio`, `date`, `time`, `datetime` or
+  `entity_reference`, or a `hidden` field filled from `entry`, `data_list`, `route`, `site` or `section`. With any other
+  one (an email, a text) nothing is shown, whatever `visitors_see` says; the limit itself still works.
+- **The pages show it only if the theme does.** `get_form` answers `theme_shows_availability`. When it is `false`, the
+  theme needs the change under "Places left" in the theme skill's reference (linked at the end of this page).
+
+A script or another app asks on the website's own address:
+
+```
+GET /forms/booking/availability?field=time_slot&values[date]=2026-12-10
+GET /forms/booking/availability?field=date&from=2026-12-01&days=31
+
+{"field": "time_slot", "options": [{"value": "09:00", "full": true, "remaining": 0}, {"value": "10:00", "full": false, "remaining": 2}]}
+```
+
+- **`field`** is a `select`, `radio` or `date` field of `per_fields`. For a date, each `value` is a day.
+- **`values[<field id>]`** gives every other `per_fields` field. Sent blank it means "no answer", for a field that may
+  have none. When you ask for days, one `select` or `radio` may be left out: a day is then full when all its options are.
+- **`from`** is `YYYY-MM-DD`, today when left out and never earlier; **`days`** is 1 to 62, 31 when left out.
+- **`remaining`** is `null` under `availability`.
+- **Errors:** 422 for a question the form does not answer, 429 over 60 requests a minute per visitor, 503 with
+  `Retry-After` when it is busy. None of them means full: the submit decides.
+- **`GET /forms/<handle>/schema`** answers `availability` (`{"fields": [...], "shows_remaining": false}`, or `null`) and
+  `capacity_full`.
+- A submit the limit refuses answers 422 with `reason`: `full`, or `too_few_left` when fewer places are left than it asks
+  for.
 
 ## Workflows
 
@@ -193,7 +248,7 @@ Settings sit directly on the action. Any action may add `"continue_on_failure": 
 | Action | Settings | Notes |
 |---|---|---|
 | `generate_reference` | `prefix` (required), `pad_length` (default 5) | Gives the submission `BK-00042`. Runs within the submit. |
-| `send_email` | `to` (required; addresses or `{{ field }}`, comma-separated, at most 5: more is refused when the workflow is saved), `reply_to`, `subject`, `body` (required; text or `l10n` map, Liquid) | Newlines in the body become line breaks; a plain-text copy is sent with the HTML. 100 a minute per site. A blank optional recipient skips the step. When the form's CAPTCHA is not running, emails to an address a visitor types (a recipient holding a placeholder) are limited: 5 an hour per visitor, 30 an hour per site, 10 a day per address. A refused one fails the step with the reason (the steps after it still run) and is sent on `retry_workflow_run`; an address written in the step is still sent to. Turn on CAPTCHA for forms whose workflows email the visitor. |
+| `send_email` | `to` (required; addresses or `{{ field }}`, comma-separated, at most 5: more is refused when the workflow is saved), `reply_to`, `subject`, `body` (required; text or `l10n` map, Liquid), `attachments` ("Files in an email" below) | Newlines in the body become line breaks; a plain-text copy is sent with the HTML. 100 a minute per site. A blank optional recipient skips the step. When the form's CAPTCHA is not running, emails to an address a visitor types (a recipient holding a placeholder) are limited: 5 an hour per visitor, 30 an hour per site, 10 a day per address. A refused one fails the step with the reason (the steps after it still run) and is sent on `retry_workflow_run`; an address written in the step is still sent to. Turn on CAPTCHA for forms whose workflows email the visitor. |
 | `create_entry` | `data_list` (handle, required), `title` (template), `field_mapping` `{"<entry field>": "{{ answer }}"}`, `is_published` (default `true`) | Values a field refuses are left out and logged as warnings. Fires `entry.created`. |
 | `update_entry` | `reference_field` (the form field holding the entry id, or rows holding it), `operations` `[{"field": "stock", "operation": "decrement", "value_field": "qty", "min_value": 0}]` (`increment`, `decrement`, or `set` with `value_field` or `value`), `validate_before_submit` | Stock, seats, counters. `validate_before_submit: true` refuses the submission when the step would fail (sold out). |
 | `set_status` | `status` (required), `conditions` (the field-condition shape, every operator allowed) | Skips when the conditions don't match. Follows `status_transitions` and the form's `capacity`: a move either refuses fails the step with the reason. |
@@ -201,6 +256,71 @@ Settings sit directly on the action. Any action may add `"continue_on_failure": 
 | `find_submission` | `form_handle`, `filters` `{"status": "paid", "data.email": "{{ email }}"}`, `order`, `direction`, `output_as` | Makes `{{ found.<output_as>.<field> }}` available to later steps. |
 | `delay` | `amount`, `unit` (`minutes`, `hours`, `days`) | 1 minute to 30 days. The steps after it run later. |
 | `http_request` | `method`, `url` (starts with a literal `https://` or `http://` host; values may fill the path and query), `headers` (up to 20), `body` (JSON text for POST/PUT/PATCH, values inside quotes), `sign` | 10-second timeout, no redirects, up to 3 attempts, 120 a minute per site. Private addresses are refused. `sign: true` adds an HMAC signature with the workflow's secret (`rotate_workflow_signing_secret`). Sends data outside: ask first. |
+
+### Files in an email
+
+`attachments` on a `send_email` step is a list of at most 3 files, at most one of them a calendar:
+
+```json
+[{"type": "csv", "name": "Booking {{ reference_number }}", "body": "Name,Day\n\"{{ name }}\",\"{{ day }}\""}]
+```
+
+| `type` | File | Its text |
+|---|---|---|
+| `calendar` | `.ics` | Start every line with its property name. Needs a `DTSTART` line that fills in to a real date or time. |
+| `contact` | `.vcf` | Start every line with its property name. |
+| `csv` | `.csv` | Separate cells with commas and put each value inside quotes: `"{{ name }}"`. |
+| `text` | `.txt` | Any text. |
+
+- **`name`** is text or Liquid, not translatable, without its ending: the type adds it. At most 100 bytes with the ending;
+  characters a file name cannot hold become spaces, and a second file of the same name gets `-2`.
+- **`body`** is Liquid over the email's own values, one text or an `l10n` map, at most 64 KB per language. A filter that
+  does not exist is refused on save.
+- **Filled in to nothing, a file is not sent.** Put `{% if day != blank %}…{% endif %}` around one that needs an optional
+  answer.
+- **A file that cannot be built is left out and the email still goes**: over 100 KB once filled in, over 5 seconds for all
+  the files together, or a start that is not a date. The step completes with a warning that names the file and the reason
+  (`list_workflow_runs`).
+- In a CSV file, a cell that a spreadsheet would run as a formula gets a leading `'`.
+
+A calendar invite, for a form with the fields `name`, `email`, `day` (date) and `time` (time), an hour long:
+
+```liquid
+{% if day != blank and time != blank %}
+{% assign start = day | append: 'T' | append: time | in_timezone: 'UTC' %}
+{% assign end = start | date: '%s' | plus: 3600 | in_timezone: 'UTC' %}
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//in1s//EN
+METHOD:REQUEST
+BEGIN:VEVENT
+UID:submission-{{ submission.id }}@{{ site.permanent_domain }}
+DTSTAMP:{{ 'now' | in_timezone: 'UTC' | date: '%Y%m%dT%H%M%SZ' }}
+SEQUENCE:0
+DTSTART:{{ start | date: '%Y%m%dT%H%M%SZ' }}
+DTEND:{{ end | date: '%Y%m%dT%H%M%SZ' }}
+SUMMARY:{{ form.name | calendar_text }} - {{ site.name | calendar_text }}
+ORGANIZER:mailto:{{ site.sender_email }}
+ATTENDEE;RSVP=FALSE:mailto:{{ email }}
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR
+{% endif %}
+```
+
+- **Text goes through `calendar_text`**; an address after `mailto:` does not.
+- **To change or cancel the event** from a later email, keep the same `UID` and send a higher `SEQUENCE`:
+  `SEQUENCE:{{ 'now' | date: '%s' | minus: 1700000000 }}`. A cancellation also has `METHOD:CANCEL` and
+  `STATUS:CANCELLED`, and keeps its `DTSTART`.
+- **A website with no sending address of its own** (`get_email_settings`) sends the file as `METHOD:PUBLISH` without its
+  `ATTENDEE` lines: an event the person can add, not an invitation.
+
+### A QR code in an email
+
+`<img src="{{ reference_number | qr_image_url }}" alt="Your booking code" width="200">` in the body shows a text as a QR
+code. The text is readable in the picture's address and nothing is stored, so never put a secret in it. Text over 500
+bytes, or none, gives no address: put `{% if reference_number != blank %}` around the image. On a page, use `qr_code` (the
+theme skill).
 
 ### Runs
 
@@ -212,4 +332,4 @@ by a workflow runs that status's workflows once per chain, so loops stop on thei
 
 A theme section with a `form` setting renders it: set that setting to the form's handle with `upsert_section`. Theme
 authors: [the theme skill's data-list templates reference](../../in1s-theme-development/references/data-list-templates.md)
-covers `{% form %}`, `form.session` and `submissions_for`.
+covers `{% form %}`, places left, `form.session` and `submissions_for`.

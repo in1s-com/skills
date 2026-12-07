@@ -145,9 +145,11 @@ reuse it where it exists.
   A tag argument takes no filters, so assign first. An unknown form renders nothing (a notice in the editor).
   Reuse the theme's `snippets/form-fields.liquid`.
 - **The `form` object:** `handle`, `name`, `fields`, `submit_label`, `success_message`, `errors`,
-  `posted_successfully?`, `submission`, `captcha_required?`, `captcha_script`, `session`.
+  `posted_successfully?`, `submission`, `captcha_required?`, `captcha_script`, `session`, `capacity_full?`,
+  `capacity_remaining`.
 - **Each field:** `id`, `type`, `label`, `name`, `value`, `error`, `options`, `required?`, `visible?`, `conditions`,
-  `sub_fields`.
+  `sub_fields`, `limited?`.
+- **Places left:** see below.
 - **`form.session`** is what a visitor typed. It is hostile: `| escape` text, `| times: 1` numbers, and a link only
   through a `safe-relative-url` snippet. Few themes ship one, so check `snippets/`, and print no visitor-written link
   where it is missing.
@@ -156,6 +158,35 @@ reuse it where it exists.
   allows are returned. A form without it returns nothing. The answers are visitor data: escape them.
 - **Totals:** `{{ 'orders' | submissions_sum: 'amount' }}` adds a number answer over every submitted submission,
   whatever its status (drafts and trashed ones excluded).
+
+### Places left
+
+While a form's owner shows its places (`capacity.visitors_see`), each option of a field that is `field.limited?` has
+`option.full?` and `option.remaining`:
+
+```liquid
+{% for option in field.options %}
+  <option value="{{ option.value | escape }}"{% if option.value == field.value %} selected{% elsif option.full? %} disabled{% endif %}>
+    {{ option.label | escape }}{% if option.full? %} ({{ 'forms.places.full' | t }}){% elsif option.remaining != nil %} ({{ 'forms.places.left' | t: count: option.remaining }}){% endif %}
+  </option>
+{% endfor %}
+```
+
+- **Add the words** (`forms.places.full`, `forms.places.left`) to the theme's locale files.
+- **`remaining` is nil when it is not known**: the owner shows only full or available, another limited field has no value
+  yet (the first render has no date), or the places cannot be counted now. `full?` is then false in the last two cases.
+  Print a number only inside `{% if option.remaining != nil %}`, never "0 left" for nil.
+- **Never disable the selected option**, even when it is full: a disabled option posts nothing, and the fields that depend
+  on it would differ between the page and the server. The submit refuses it and keeps what was typed.
+- **`form.capacity_full?` and `form.capacity_remaining`** are the whole form's when the limit is not split, else those of
+  the choice the page already holds (a hidden event id).
+- **After a choice in the browser**, a script asks `GET /forms/{handle}/availability` (the in1s skill's forms and workflows
+  reference). Take the address from `{{ '/forms/' | append: form.handle | append: '/availability' | route_url }}`, so it
+  keeps the page's language.
+- **When the places cannot be read** (any error, no network), take every mark off and enable every option the script
+  disabled. Never show a choice as full because a request failed: the submit decides.
+- **Declare it** once the theme marks full options: `"form_availability": 1` in `theme_info`'s `theme_supports`, in
+  `config/settings_schema.json`. Without it the panel tells the owner that the theme does not show places.
 
 ## Search
 
