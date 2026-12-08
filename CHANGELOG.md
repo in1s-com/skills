@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.27.1 — 2026-12-08
+
+- A recipe for bookings and for an event with tickets, and the recipe for a form starts from a ready-made one (recipes).
+- Bookings are something the platform can do: the design guidance said it could not (design and motion).
+- Corrected: a full option stays open on a form that keeps a waiting list, and the words for places come from the platform
+  (data list templates).
+- The money filters and the website's currency (theme development), and an invite as long as the booking (forms and workflows).
+
 ## 1.27.0 — 2026-12-08
 
 - Amounts of money: `"amount": true` on a calculated field, what its formula may read, the website's and a form's `currency`,

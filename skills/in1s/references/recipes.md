@@ -167,8 +167,10 @@ Match the style of the existing entries: read two with `list_entries` and reuse 
 
 ## A form that emails the team and confirms to the visitor
 
-1. `list_form_presets`: start from the closest preset's fields and statuses.
-2. `create_form` `{"name": {...}, "fields": [...], "statuses": [...]}`. Leave `email_team` on: the owner and the
+1. `list_form_presets`. When one fits, `create_form` `{"preset": "<key>", "name": {...}, "handle": "..."}` makes it whole, with
+   its statuses, limit and workflows. Its workflows are on at once, so show the person its emails first, and skip step 3 when
+   it has a confirmation. **live**
+2. When none fits, `create_form` `{"name": {...}, "fields": [...], "statuses": [...]}`. Leave `email_team` on: the owner and the
    members who see the form's submissions get each one by email. Add `notification_emails` only for an address
    outside the team (a shared inbox nobody on the team reads), from the person; never guess it. **live**
 3. `create_workflow`, created with `is_enabled: false` so it cannot email anyone before review:
@@ -194,6 +196,21 @@ Match the style of the existing entries: read two with `list_entries` and reuse 
    workflow shows every action's settings. Enable it with `update_workflow` only after the person has read the email.
    **live**
 4. Place the form on a page through a theme section that takes a form setting. **draft**
+
+## Bookings, or an event with tickets
+
+1. `get_settings`: check the website's time zone with the person. Times and calendar invites are in it.
+2. **Bookings:** `list_schedules`, then `create_form` `{"preset": "booking", "name": {...}, "handle": "...", "schedule": "<handle>"}`.
+   Leave `schedule` out when the website has none: example hours are made with the form. **live**
+3. When the answer has `unchecked_schedule_id`, nobody can book yet. Show the person the hours, correct them with
+   `update_schedule`, and send `"is_confirmed": true` only when they say the hours are right. **live**
+4. **An event:** `create_form` `{"preset": "event-registration", ...}`, then set `capacity.limit` with `update_form`: send the
+   whole `capacity` back. Add the date and place to its emails with `update_workflow`. Its confirmation holds a QR code that
+   the team scans to check people in, and a link to cancel. **live**
+5. CAPTCHA: without it the form takes at most 200 submissions and emails to visitors are limited. Tell the person.
+6. Place the form on a page through a theme section that takes a form setting. **draft**
+
+Settings and rules: [forms-and-workflows.md](forms-and-workflows.md).
 
 ## Moderating submissions
 

@@ -4,7 +4,7 @@ description: Use when the user wants to build, edit, run or connect a website on
 license: MIT
 metadata:
   author: in1s
-  version: "1.19.0"
+  version: "1.19.1"
   homepage: https://in1s.com
 ---
 

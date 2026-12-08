@@ -451,6 +451,8 @@ END:VCALENDAR
 
 - **When the time is a choice** (`09:00-10:00`, `2-3 PM`), take its hour first: `{% assign hour = time_slot | start_time %}`,
   then join `hour` to the day. `start_time` gives `HH:MM`, or nothing when the hour is not clear (`9-10`).
+- **When the time comes from a schedule**, or each choice says its end, use its real length instead of `3600`:
+  `{% assign seconds = durations.time | times: 60 %}`, then `plus: seconds`.
 - **Text goes through `calendar_text`**; an address after `mailto:` does not.
 - **To change or cancel the event** from a later email, keep the same `UID` and send a higher `SEQUENCE`:
   `SEQUENCE:{{ 'now' | date: '%s' | minus: 1700000000 }}`. A cancellation also has `METHOD:CANCEL` and

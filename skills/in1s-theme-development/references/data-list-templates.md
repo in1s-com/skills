@@ -171,13 +171,14 @@ While a form's owner shows its places (`capacity.visitors_see`), each option of 
 
 ```liquid
 {% for option in field.options %}
-  <option value="{{ option.value | escape }}"{% if option.value == field.value %} selected{% elsif option.full? %} disabled{% endif %}>
+  <option value="{{ option.value | escape }}"{% if option.value == field.value %} selected{% elsif option.full? and form.accepts_when_full? != true %} disabled{% endif %}>
     {{ option.label | escape }}{% if option.full? %} ({{ 'forms.places.full' | t }}){% elsif option.remaining != nil %} ({{ 'forms.places.left' | t: count: option.remaining }}){% endif %}
   </option>
 {% endfor %}
 ```
 
-- **Add the words** (`forms.places.full`, `forms.places.left`) to the theme's locale files.
+- **The words** (`forms.places.full`, `forms.places.left`) come from the platform in every language a site can publish. Add
+  them to the theme's locale files only to change them.
 - **`remaining` is nil when it is not known**: the owner shows only full or available, another limited field has no value
   yet (the first render has no date), or the places cannot be counted now. `full?` is then false in the last two cases.
   Print a number only inside `{% if option.remaining != nil %}`, never "0 left" for nil.

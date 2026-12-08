@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.19.0"
+  version: "1.19.1"
   homepage: https://in1s.com
 ---
 
@@ -268,6 +268,9 @@ These come from `get_liquid_reference`; read its full list for the rest.
   argument is its name for a screen reader. It is always black on white with a blank border, so it scans whatever the
   theme's colours; size it with CSS. Blank text, or text over 500 bytes, prints nothing. In an email use `qr_image_url`,
   the address of the same code as a PNG: `<img src="{{ reference_number | qr_image_url }}" alt="…">`.
+- **`money` prints the decimals of the website's currency** (`site.currency_decimals`: 2, 0 for JPY, 3 for KWD) and the
+  symbol from the theme's settings. `money_with_currency` adds the code (`$19.99 USD`); given one, it prints that currency
+  (`{{ 1.25 | money_with_currency: 'KWD' }}` is `1.250 KWD`). `site.currency` is `USD` until the owner chooses one.
 - **A form's options can show the places left** (`option.full?`, `option.remaining`): print a number only when it is not
   nil, and never disable the selected option ([references/data-list-templates.md](references/data-list-templates.md),
   "Places left"). A time field can offer the website's opening hours (`field.scheduled?`, "Times from a schedule" there).
