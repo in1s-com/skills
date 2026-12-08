@@ -44,7 +44,7 @@ options per field, 50 repeater sub-fields. Any text answer is at most 65,535 cha
 | `number` | `min`, `max`, `step`. |
 | `select`, `radio`, `checkbox_group` | `options`: `[{"value": "s", "label": {"l10n": true, "en": "Small"}}]`, values unique. |
 | `checkbox` | A required checkbox must be ticked: use it for consent. |
-| `date`, `datetime`, `time` | None. See "Date answers" below. |
+| `date`, `datetime`, `time` | See "Date answers" below. One `time` field can offer the website's hours with `schedule`: see "Hours on a form". |
 | `file` | `allowed_types` (extensions, such as `["pdf", "jpg"]`; empty allows any safe type) and `max_file_size` (MB, up to 50, default 10). One file per field. Executables are refused. Files are private and never shown publicly. |
 | `hidden` | `value_from`, a Liquid path the theme fills in when it draws the form: under `entry`, `data_list`, `route`, `site`, `section` or `form` (`entry.id`, `route.title`), or exactly `request.path` or `request.host`. A visitor can change it, so treat it as visitor data. |
 | `repeater` | `sub_fields` (any type but file, hidden, repeater, calculated), `min_rows` (default 1), `max_rows` (default 50). |
@@ -142,14 +142,78 @@ options per field, 50 repeater sub-fields. Any text answer is at most 65,535 cha
 
 | Setting | Shape | What it does |
 |---|---|---|
-| `capacity` | `{"limit": 40, "count_statuses": ["confirmed"], "per_fields": ["day"], "count_field": "guests", "visitors_see": "availability"}` | Replaced whole on an update: send every key you keep. Refuses submissions past the limit. It counts only `count_statuses` (empty means all), per value of `per_fields` (for example per day), or sums `count_field` instead of counting. With `count_field`, a submission must fit whole: a party of 4 is refused when 3 places are left, and a negative quantity counts as 0. A half-filled session holds a place for 30 minutes. While CAPTCHA does not run, a form takes at most 200 submissions whatever the limit. `visitors_see`: "Places left" below. |
-| `waitlist_config` | `{"status": "waitlist", "reference_field": "<entity_reference field>", "capacity_field": "<number field of that list>", "max_notify": 5}` | When the referenced entry's capacity rises above 0, up to `max_notify` waiting submissions fire `form.waitlist_available`. |
+| `capacity` | `{"limit": 40, "count_statuses": ["confirmed"], "per_fields": ["day"], "count_field": "guests", "visitors_see": "availability", "when_full": "refuse"}` | Replaced whole on an update: send every key you keep. Refuses submissions past the limit. It counts only `count_statuses` (empty means all), per value of `per_fields` (for example per day), or sums `count_field` instead of counting. With `count_field`, a submission must fit whole: a party of 4 is refused when 3 places are left, and a negative quantity counts as 0. A half-filled session holds a place for 30 minutes. While CAPTCHA does not run, a form takes at most 200 submissions whatever the limit. `visitors_see`: "Places left" below. `when_full`: "Waiting list" below. |
+| `waitlist_config` | `{"status": "waitlist", "reference_field": "<entity_reference field>", "capacity_field": "<number field of that list>", "max_notify": 5}` | For an item of a data list that is out of stock, not for a full form. When the referenced entry's capacity rises above 0, up to `max_notify` waiting submissions fire `form.waitlist_available`. |
 | `submission_expiry` | `[{"when_status": "new", "after_hours": 48, "set_status": "cancelled"}]` | Moves stale submissions on, checked hourly. Each rule's move must be one `status_transitions` allows, or the save is refused. A submission whose target status is full stays where it is and is tried again at the next check. |
 | `session_config` | `{"enabled": true}` | Keeps a visitor's answers between visits (multi-step forms, carts). |
 | `lookup_config` | `{"enabled": true, "verify_field": "email"}` | Lets a visitor look up their own submission by reference number plus that field. Pair it with a `generate_reference` workflow. Needs the submissions edit permission. |
 | `public_listing` | `{"statuses": ["approved"], "fields": ["name", "message"]}` | Shows those submissions on the entry they reference (comments, reviews). A theme reads them with `submissions_for`. File, email and phone fields can never be listed. Moderate with `set_submission_status`. |
 | `newsletter_config` | `{"enabled": true, "email_field": "email", "consent_field": "<checkbox id>"}` | Adds submitters to the newsletter, after a confirmation email under double opt-in. With a consent checkbox, only those who tick it join. |
 | `redirect` | `{"type": "http_link", "value": "/thanks?ref={reference_number}"}` | Where the visitor goes after submitting. Types are `frontpage_link` (no value), `http_link` (a URL or `/path`; `{submission_id}` and `{reference_number}` are filled in), and `route_link`, `data_list_link`, `data_list_entry_link` (an id). |
+
+### Waiting list
+
+```json
+{"limit": 100, "count_field": "guests", "count_statuses": ["registered"], "visitors_see": "availability", "when_full": "status", "overflow_status": "waitlisted", "notify_waiting": 5}
+```
+
+- **`when_full: "status"`** keeps a submission there is no room for at `overflow_status` instead of refusing it, and tells
+  the visitor they are on the waiting list. One that alone asks for more than the whole limit is still refused.
+- **`overflow_status`** is one of the form's statuses, not `default_status` and not in `count_statuses`, which must not be
+  empty.
+- **`form.submitted` workflows skip people who wait**, unless the trigger's `conditions.status` is `overflow_status`.
+- **When a place frees** (a cancellation, the trash, a move to another choice), the form's `form.capacity_available`
+  workflows run on up to `notify_waiting` (1 to 100, 5 when left out) of the people waiting for that choice who fit: those
+  told least often first, then longest ago, then longest waiting. Nobody is told twice in 24 hours or more than 5 times in
+  all. Raising the limit tells nobody.
+- **Without such a workflow nobody is told, and nobody is let in by itself.** Let someone in with `set_submission_status`.
+- **To offer the place to one person at a time**, start that workflow with a `set_status` to a status that takes a place
+  and has a `timeout` back to `overflow_status`. An offer that lapses goes to the next in turn.
+
+### Hours on a form
+
+A schedule holds the hours a website offers times in: `list_schedules`, `create_schedule`, `update_schedule`,
+`delete_schedule`. `create_schedule` takes every setting:
+
+```json
+{
+  "name": "Shop hours",
+  "days": {"mon": [{"from": "09:00", "to": "12:00"}, {"from": "13:00", "to": "17:00"}], "tue": [{"from": "09:00", "to": "17:00"}], "wed": [], "thu": [], "fri": [{"from": "22:00", "to": "02:00"}], "sat": [], "sun": []},
+  "every_minutes": 30,
+  "notice_minutes": 120,
+  "days_ahead": 60,
+  "closed_dates": ["2026-12-25"],
+  "entry_ids": []
+}
+```
+
+- **`days`** names all seven days, at most 3 sets of hours each, none overlapping. A break is the gap between two sets. A
+  `to` before `from` closes the next day, and the times after midnight belong to that day's date.
+- **`every_minutes`** (5 to 1,440) is the length of each time and the step to the next. `notice_minutes` is 0 to 43,200,
+  `days_ahead` 0 to 730 (0 is today only).
+- **`entry_ids`** are the data list entries (a person, a room) with these hours of their own; `[]` is for everyone else.
+  An entry has one schedule.
+- **Times are in the website's time zone.** Check it first (`get_settings`): an unset one is UTC. After a change, answers
+  already given keep their clock time.
+- **An update** changes only what you send, each part whole. Answers already given stay, also outside the new hours. Pass
+  `version` as `base_version`. **A delete** has no trash and is refused while a form or an entry uses the schedule.
+- The hours and closed days are public.
+
+Then name it on one top-level `time` field of the form:
+
+```json
+{"id": "time", "type": "time", "label": {"l10n": true, "en": "Time"}, "required": true, "schedule": {"handle": "shop-hours", "date_field": "date", "entry_field": null}}
+```
+
+- **`handle`** is the schedule's, from `list_schedules`; **`date_field`** a `date` field; **`entry_field`** an
+  `entity_reference` field whose entries can have hours of their own, or null. `handle` or `entry_field` is needed.
+- **Make the date and the time required**: a submission without a time is not checked against the hours.
+- **For one booking a time**, set `capacity` to `{"limit": 1, "per_fields": ["date", "time"], "visitors_see":
+  "availability"}`, with the entry field in `per_fields` when there is one. Without a limit any number can take a time.
+- **Each form counts its own places**: two forms with the same hours can each take the same time.
+- **Most themes do not list the times.** Visitors then type one, and a time that is not offered is refused when the form is
+  sent. Say so to the person, and put the times in the field's `info`. Many themes also keep an `entity_reference` field
+  hidden, so a visitor cannot choose a person there.
 
 ### Places left
 
@@ -181,12 +245,16 @@ GET /forms/booking/availability?field=date&from=2026-12-01&days=31
   have none. When you ask for days, one `select` or `radio` may be left out: a day is then full when all its options are.
 - **`from`** is `YYYY-MM-DD`, today when left out and never earlier; **`days`** is 1 to 62, 31 when left out.
 - **`remaining`** is `null` under `availability`.
+- **Times from a schedule** are listed too, whatever `visitors_see` says: `field` is the `time` field, with the date (and the
+  entry) in `values`, or its date field for the days that have any. Only what can be chosen now is listed, each time with a
+  `label`, and the answer adds `timezone` (`{"id", "name"}`) and, for days, `last_day`. `"full": null` means not counted,
+  not free.
 - **Errors:** 422 for a question the form does not answer, 429 over 60 requests a minute per visitor, 503 with
   `Retry-After` when it is busy. None of them means full: the submit decides.
-- **`GET /forms/<handle>/schema`** answers `availability` (`{"fields": [...], "shows_remaining": false}`, or `null`) and
-  `capacity_full`.
+- **`GET /forms/<handle>/schema`** answers `availability` (`{"fields": [...], "shows_remaining": false}`, or `null`), `capacity_full`
+  and `accepts_when_full` (the form keeps a waiting list).
 - A submit the limit refuses answers 422 with `reason`: `full`, or `too_few_left` when fewer places are left than it asks
-  for.
+  for. One kept on the waiting list succeeds with `"overflow": true`.
 
 ## Workflows
 
@@ -211,9 +279,10 @@ when they agree.
 
 | Trigger | Shape |
 |---|---|
-| A form is submitted | `{"event": "form.submitted", "resource": {"type": "form", "form_id": 12}}` |
-| A submission's status changes | `{"event": "form.status_changed", "resource": {…}, "conditions": {"status": "confirmed"}}`. Without `conditions` it runs on every change. `conditions` must be an object, never text, and its `status` one of the form's status keys. |
-| A waitlist place opens | `{"event": "form.waitlist_available", "resource": {…}}` |
+| A form is submitted | `{"event": "form.submitted", "resource": {"type": "form", "form_id": 12}}`. With `"conditions": {"status": "waitlisted"}` it runs only on a submission created at that status: how to write to people who join a waiting list. |
+| A submission's status changes | `{"event": "form.status_changed", "resource": {…}, "conditions": {"status": "confirmed"}}`. `status` is the one it gets, `from` the one it leaves; give either or both. Without `conditions` it runs on every change. `conditions` must be an object, never text, and name the form's status keys. |
+| A place in a full form frees | `{"event": "form.capacity_available", "resource": {…}}`, on people waiting for it. See "Waiting list". |
+| An out-of-stock item is back | `{"event": "form.waitlist_available", "resource": {…}}` |
 | An entry changes | `{"event": "entry.created" \| "entry.updated" \| "entry.published" \| "entry.deleted", "resource": {"type": "data_list", "data_list_id": 7}}`. Imports do not trigger it. |
 | A schedule | `{"event": "schedule.tick", "schedule": {"every": "hourly" \| "daily" \| "weekly", "at": "09:00", "weekday": 1, "timezone": "Europe/Berlin"}}`. `timezone` is required (an IANA zone). `weekday` is weekly only, with 0 = Sunday. |
 
@@ -230,8 +299,9 @@ entry or schedule trigger.
 - **An entry trigger:** its field values, `{{ entry.title }}`, `{{ data_list.handle }}`.
 - **A schedule:** `{{ schedule.date }}`, `{{ schedule.time }}`.
 - **After a `find_submission` step:** `{{ found.<output_as>.<field> }}`.
-- **The website:** `{{ site.name }}`, `{{ site.timezone }}` (`Asia/Riyadh`), `{{ site.permanent_domain }}` (its in1s
-  subdomain) and `{{ site.sender_email }}` (the address its email comes from). Only these four, and only in an email's
+- **The website:** `{{ site.name }}`, `{{ site.timezone }}` (`Asia/Riyadh`), `{{ site.timezone_name }}`
+  (`Riyadh`, in the email's language), `{{ site.permanent_domain }}` (its in1s subdomain) and `{{ site.sender_email }}`
+  (the address its email comes from). Only these five, and only in an email's
   subject and body and an `http_request` step's URL, headers and body, not in `to` or `reply_to`. A field with the id
   `site` takes the name over.
 
@@ -308,6 +378,8 @@ END:VCALENDAR
 {% endif %}
 ```
 
+- **When the time is a choice** (`09:00-10:00`, `2-3 PM`), take its hour first: `{% assign hour = time_slot | start_time %}`,
+  then join `hour` to the day. `start_time` gives `HH:MM`, or nothing when the hour is not clear (`9-10`).
 - **Text goes through `calendar_text`**; an address after `mailto:` does not.
 - **To change or cancel the event** from a later email, keep the same `UID` and send a higher `SEQUENCE`:
   `SEQUENCE:{{ 'now' | date: '%s' | minus: 1700000000 }}`. A cancellation also has `METHOD:CANCEL` and

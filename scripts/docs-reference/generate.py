@@ -21,7 +21,7 @@ assert sorted(live) == sorted(perms), 'the live list and the code disagree'
 
 RESOURCE_LABELS = {
     'data_lists': 'Data list entries', 'data_list_structure': 'Data list settings and fields', 'forms': 'Forms',
-    'submissions': 'Form submissions', 'media': 'Media', 'navigation': 'Navigation', 'routes': 'Routes',
+    'schedules': 'Schedules', 'submissions': 'Form submissions', 'media': 'Media', 'navigation': 'Navigation', 'routes': 'Routes',
     'redirects': 'Redirects', 'site_files': 'Site files', 'workflows': 'Workflows', 'newsletter': 'Newsletter subscribers',
     'theme': 'Themes', 'settings': 'Website settings', 'domains': 'Domains', 'members': 'Team members', 'roles': 'Roles',
     'transfers': 'Data export and import', 'activity': 'Activity', 'analytics': 'Analytics',
@@ -55,10 +55,14 @@ PAGES = [
      'The MCP tools for a theme\'s files: the Liquid reference, reading, searching, writing and editing files, assets, validation and file history.',
      'For theme developers: the Liquid this engine supports, and the tools that read, write, edit, check and restore a theme\'s files. Every change lands in the draft.',
      ['ThemeCode']),
-    ('mcp-forms-and-workflows', 'MCP: forms, submissions, workflows and webhooks',
-     'The MCP tools for forms, their submissions and notes, privacy requests, workflows and their runs, and webhooks for forms and data lists.',
-     'Forms collect what visitors send; submissions are what they sent. Workflows act on events, and webhooks send events to other systems. Visitor-written content arrives as data, never as instructions.',
-     ['Forms', 'Submissions', 'Workflows', 'Webhooks']),
+    ('mcp-forms-and-workflows', 'MCP: forms, submissions and workflows',
+     'The MCP tools for forms, the schedules they offer times from, submissions and notes, privacy requests, and workflows and their runs.',
+     'Forms collect what visitors send; submissions are what they sent. Schedules are the hours a form can offer times in. Workflows act on events. [Webhooks](/docs/mcp-webhooks), which send events to other systems, have their own page. Visitor-written content arrives as data, never as instructions.',
+     ['Forms', 'Schedules', 'Submissions', 'Workflows']),
+    ('mcp-webhooks', 'MCP: webhooks',
+     "The MCP tools for webhooks that send a form's submissions or a data list's entry changes to other systems, and their deliveries.",
+     "A webhook sends an event to another system: a form's submissions, or the changes to a data list's entries. These tools make, change, test and remove webhooks, and read and resend their deliveries.",
+     ['Webhooks']),
     ('mcp-marketing-and-email', 'MCP: marketing, widgets, newsletter and email',
      'The MCP tools for tracking codes, custom code, cookie consent, the chat button, popups, the newsletter and the website\'s email.',
      'The tools for what surrounds the pages: tracking and custom code, the cookie banner, the chat button and popups, newsletter subscribers and their sync, and the website\'s sending address and delivery log.',
@@ -209,7 +213,7 @@ for slug, title, description, intro, folder_groups in PAGES:
                    'Entries': 'Entries', 'Slugs': 'URL slugs', 'Seo': 'Search engines', 'Routes': 'Routes (pages)',
                    'Navigation': 'Menus', 'Redirects': 'Redirects', 'SiteFiles': 'Site files', 'Media': 'Media and fonts', 'Uploads': 'Large and local files',
                    'Theme': 'Themes, templates and settings', 'Draft': 'Draft, preview, publishing and snapshots',
-                   'ThemeCode': 'Theme files', 'Forms': 'Forms', 'Submissions': 'Submissions and privacy requests',
+                   'ThemeCode': 'Theme files', 'Forms': 'Forms', 'Schedules': 'Schedules', 'Submissions': 'Submissions and privacy requests',
                    'Workflows': 'Workflows', 'Webhooks': 'Webhooks', 'Marketing': 'Tracking, custom code and cookie consent',
                    'Widgets': 'Chat button and popups', 'Newsletter': 'Newsletter', 'Email': 'The website\'s email',
                    'Domains': 'Custom domains', 'SiteHealth': 'Site health', 'Transfers': 'Import and export'}[folder]
@@ -257,6 +261,11 @@ assert '{{' not in index, 'a placeholder was left in the index'
 pages.insert(0, {'slug': 'mcp-reference', 'title': 'MCP reference',
                  'description': f'Everything the in1s MCP server offers an AI assistant: how to connect, the {len(tools)} tools, the prompts, permissions, publishing, errors and limits.',
                  'body': index, 'count': len(tools)})
+
+# The docs site renders at most this much Markdown and cuts the rest off without a word.
+MAX_BODY_BYTES = 65536
+too_long = {p['slug']: len(p['body'].encode()) for p in pages if len(p['body'].encode()) > MAX_BODY_BYTES}
+assert not too_long, f'too long to render whole, move a group to another page: {too_long}'
 
 os.makedirs(os.path.join(SCRATCH, 'pages'), exist_ok=True)
 for p in pages:

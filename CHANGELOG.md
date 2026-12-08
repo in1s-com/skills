@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.26.0 — 2026-12-08
+
+- Schedules, the hours a website offers times in: `list_schedules`, `create_schedule`, `update_schedule` and
+  `delete_schedule`, and `schedule` on a form's `time` field (forms and workflows, tool map).
+- Waiting lists: `capacity.when_full`, `overflow_status` and `notify_waiting`, the `form.capacity_available` trigger, and
+  the trigger conditions `status` on `form.submitted` and `from` on `form.status_changed` (forms and workflows).
+- Themes read the times with `field.scheduled?`, `field.schedule` and `field.timezone`, and a waiting list with
+  `form.accepts_when_full?` and `form.overflow?` (data list templates).
+- Liquid: the filter `start_time`, and `site.timezone_name` in emails (theme development, engine rules; forms and
+  workflows).
+- `create_website`: give the person's time zone (tool map).
+- The docs reference generator puts webhooks on a page of their own and refuses a page too long to render.
+
 ## 1.25.0 — 2026-12-07
 
 - Places left: `capacity.visitors_see` (`nothing`, `availability`, `number`), `GET /forms/{handle}/availability`, and the

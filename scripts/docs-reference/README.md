@@ -1,6 +1,6 @@
 # docs.in1s.com MCP reference
 
-The **MCP reference** on docs.in1s.com (`/docs/mcp-reference` and its nine pages, `/docs/mcp-*`) is generated from
+The **MCP reference** on docs.in1s.com (`/docs/mcp-reference` and its ten pages, `/docs/mcp-*`) is generated from
 the live server and the platform's code, so it lists every tool exactly once with its server text, arguments,
 annotations and permission. Regenerate it whenever a tool, a prompt or the server's instructions change.
 
@@ -31,7 +31,7 @@ filled from the inputs.
 1. Have the pages reviewed against the code before publishing: every claim of the index, every row of the Errors and
    Limits tables, and a script check that each tool appears once with all its arguments.
 2. Publish through the site MCP on docs.in1s.com (website 10008, data list `docs`, id 18): `update_entry` for each
-   existing page (ids 718 to 727, `mcp-reference` first), `create_entry` only for a new page, and keep the sidebar menu
+   existing page (ids 718 to 727, `mcp-reference` first, and 1501, `mcp-webhooks`), `create_entry` only for a new page, and keep the sidebar menu
    `docs-sidebar` (under **AI tools and your data**, after **AI tools**) in step. Use a temporary Content token without
    publishing rights, and revoke it afterwards.
 3. Check every page live: 200, each tool heading once across the pages, tables rendered, nothing eaten as HTML.

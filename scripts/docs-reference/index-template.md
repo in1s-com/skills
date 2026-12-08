@@ -139,7 +139,7 @@ provider; and setting up the website's own mail server (`get_email_settings` onl
 
 ## Publishing
 
-Content changes (entries, data lists, pages, menus, redirects, media, settings, forms, workflows, popups, site files)
+Content changes (entries, data lists, pages, menus, redirects, media, settings, forms, schedules, workflows, popups, site files)
 are live the moment they are saved. A new page from `create_route` is the exception: it is a draft (a 404 to visitors)
 unless `isPublished` is true, and is published with `set_routes_published` or `update_route`. Theme changes go to the
 theme's **draft**, shared with everyone who edits the website, until it is published.
@@ -158,7 +158,7 @@ publish.
   address: `in1s://routes/{id}`, `in1s://routes/handle:{handle}`, `in1s://data-lists/{handle}`,
   `in1s://data-lists/{handle}/{slug}` or `in1s://data-lists/{handle}/id:{id}`.
 - **Versions**: theme writes take the `base_version` (or `base_versions`) the last read answered. `put_site_file`
-  needs one to replace a file, and `update_form` and `update_data_list` take one to refuse a write over someone else's
+  needs one to replace a file, and `update_form`, `update_schedule` and `update_data_list` take one to refuse a write over someone else's
   change. A conflict means someone saved in between: read again and retry on what you read.
 - **Whole sets**: some updates replace everything they hold (a menu's links, a form's `fields` and `statuses`, a data
   list's `fields`, a workflow's actions, a section's settings). Read first and send back everything you keep. To change

@@ -146,10 +146,10 @@ reuse it where it exists.
   Reuse the theme's `snippets/form-fields.liquid`.
 - **The `form` object:** `handle`, `name`, `fields`, `submit_label`, `success_message`, `errors`,
   `posted_successfully?`, `submission`, `captcha_required?`, `captcha_script`, `session`, `capacity_full?`,
-  `capacity_remaining`.
+  `capacity_remaining`, `accepts_when_full?`, `overflow?`.
 - **Each field:** `id`, `type`, `label`, `name`, `value`, `error`, `options`, `required?`, `visible?`, `conditions`,
-  `sub_fields`, `limited?`.
-- **Places left:** see below.
+  `sub_fields`, `limited?`, `scheduled?`, `schedule`, `timezone`.
+- **Places left and times from a schedule:** see below.
 - **`form.session`** is what a visitor typed. It is hostile: `| escape` text, `| times: 1` numbers, and a link only
   through a `safe-relative-url` snippet. Few themes ship one, so check `snippets/`, and print no visitor-written link
   where it is missing.
@@ -178,6 +178,8 @@ While a form's owner shows its places (`capacity.visitors_see`), each option of 
   Print a number only inside `{% if option.remaining != nil %}`, never "0 left" for nil.
 - **Never disable the selected option**, even when it is full: a disabled option posts nothing, and the fields that depend
   on it would differ between the page and the server. The submit refuses it and keeps what was typed.
+- **Disable nothing when `form.accepts_when_full?` is true**, and keep the form: it keeps a waiting list. After the submit
+  `form.overflow?` is true and `form.success_message` says the visitor is on the list.
 - **`form.capacity_full?` and `form.capacity_remaining`** are the whole form's when the limit is not split, else those of
   the choice the page already holds (a hidden event id).
 - **After a choice in the browser**, a script asks `GET /forms/{handle}/availability` (the in1s skill's forms and workflows
@@ -187,6 +189,34 @@ While a form's owner shows its places (`capacity.visitors_see`), each option of 
   disabled. Never show a choice as full because a request failed: the submit decides.
 - **Declare it** once the theme marks full options: `"form_availability": 1` in `theme_info`'s `theme_supports`, in
   `config/settings_schema.json`. Without it the panel tells the owner that the theme does not show places.
+
+### Times from a schedule
+
+A `time` field can offer the website's opening hours. It is then `field.scheduled?`, and `field.type` stays `time`:
+
+```liquid
+{% if field.scheduled? and field.options.size > 0 %}
+  {% assign kept = field.value %}
+  <select name="{{ field.name }}" required>
+    <option value="">{{ 'forms.select_placeholder' | t }}</option>
+    {% for option in field.options %}
+      {% if option.value == field.value %}{% assign kept = nil %}{% endif %}
+      <option value="{{ option.value }}"{% if option.value == field.value %} selected{% elsif option.full? and form.accepts_when_full? != true %} disabled{% endif %}>{{ option.label | escape }}</option>
+    {% endfor %}
+    {% if kept != blank %}<option value="{{ kept | escape }}" selected>{{ kept | escape }}</option>{% endif %}
+  </select>
+{% elsif field.type == 'time' %}
+  <input type="time" name="{{ field.name }}" value="{{ field.value | escape }}">
+{% endif %}
+```
+
+- **`field.options` are the times for the date** (and person or place) the page's fields hold: empty before a date is known,
+  so print the plain time input then. `option.value` is `HH:MM`, `option.label` the time in the page's language.
+- **Say `field.timezone` beside them.**
+- **Once a date is chosen, a script asks** `/forms/{handle}/availability?field={field.id}` with
+  `values[{field.schedule.date_field}]=YYYY-MM-DD`, and `values[{field.schedule.entry_field}]` when there is one.
+  `field={field.schedule.date_field}` answers the days that have any. `"full": null` means not counted, not free.
+- **When the times cannot be read**, put the time input back. The submit refuses a time that is not offered.
 
 ## Search
 

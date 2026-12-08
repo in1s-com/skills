@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.17.0"
+  version: "1.18.0"
   homepage: https://in1s.com
 ---
 
@@ -259,6 +259,8 @@ These come from `get_liquid_reference`; read its full list for the rest.
   `{{ 'now' | in_timezone | date: '%H:%M' }}`. A form's date-and-time answer (`2026-12-01T14:30`) is already the
   website's local time: print it with `date` alone. A date with no time comes back unchanged, and an unknown zone prints
   nothing. `{{ site.timezone }}` is the zone's name (`Asia/Riyadh`), `UTC` when the site has none.
+- **`start_time` gives the hour a choice of times starts with**, as 24-hour `HH:MM`: `{{ '2-3 PM' | start_time }}` is
+  `14:00`. It prints nothing when the hour is not clear (`9-10`). Use it before you join a choice to a date.
 - **`calendar_text` makes a value safe as one line of calendar (`.ics`) or contact card (`.vcf`) text**:
   `SUMMARY:{{ entry.title | calendar_text }}`. It escapes backslashes, commas, semicolons and line breaks. It does not
   escape HTML, and it is not for a quoted parameter (`CN="…"`) or an address after `mailto:`.
@@ -268,7 +270,7 @@ These come from `get_liquid_reference`; read its full list for the rest.
   the address of the same code as a PNG: `<img src="{{ reference_number | qr_image_url }}" alt="…">`.
 - **A form's options can show the places left** (`option.full?`, `option.remaining`): print a number only when it is not
   nil, and never disable the selected option ([references/data-list-templates.md](references/data-list-templates.md),
-  "Places left").
+  "Places left"). A time field can offer the website's opening hours (`field.scheduled?`, "Times from a schedule" there).
 - **Paths go through `route_url`**: `{{ '/contact' | route_url }}`. A literal `href="/contact"` sends visitors of
   another language to the default one.
 - **`data_list.entries` is one page** (`page_size`, 12 unless set). Wrap the loop in
