@@ -22,7 +22,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 
 | Tool | What it does |
 |---|---|
-| `list_data_lists` / `get_data_list` | Collections (posts, products, team…) with their fields, URL settings, SEO, `canTrash`; `hierarchical` (entries can sit under entries of the list) and, from `get_data_list`, `nestedEntriesCount`. |
+| `list_data_lists` / `get_data_list` | Collections (posts, products, team…) with their fields, URL settings, SEO, `canTrash`; from `get_data_list`, `amountForms` (forms that take a price from it); `hierarchical` (entries can sit under entries of the list) and, from `get_data_list`, `nestedEntriesCount`. |
 | `create_data_list` / `update_data_list` | Make or change a collection. `fields` replaces the whole set; `field_changes` changes single fields by id. Pass `get_data_list`'s `version` as `base_version`. `hierarchical: true` lets entries sit under entries of the same list (4 deep); turning it on is refused while pages sit under the list's entries, turning it off while any entry sits under another (both count the trash); changing it changes no address. A new list may not take the handle `parent`, `children`, `depth` or `ancestors` (a theme reads those on every entry). **live** |
 | `check_data_list_handle` / `suggest_data_list_handle` | Is a handle free / which one would it get. `parent`, `children`, `depth` and `ancestors` are never free; a name like "Parent" gets `parent-1`. |
 | `trash_data_list` / `restore_data_list` | Trash (pages go offline) and bring back with its entries. A restore adds what the active theme ships for that handle; a theme switch or update leaves a trashed list in the trash. |
@@ -132,13 +132,13 @@ can answer 429 without using the link up, so retry the same link after a pause.
 
 | Tool | What it does |
 |---|---|
-| `list_forms` / `get_form` / `list_form_presets` | Forms, their fields and statuses; ready-made presets. |
-| `create_form` / `update_form` / `duplicate_form` | `fields` and `statuses` replace the whole set; `field_changes` / `status_changes` change single ones by id. `capacity` is replaced whole, and its `visitors_see` publishes the places left. Pass `get_form`'s `version` as `base_version`. **live** |
+| `list_forms` / `get_form` / `list_form_presets` | Forms, their fields and statuses; ready-made presets, which `create_form` makes whole with `preset`. |
+| `create_form` / `update_form` / `duplicate_form` | `fields` and `statuses` replace the whole set; `field_changes` / `status_changes` change single ones by id. `capacity` is replaced whole, and its `visitors_see` publishes the places left. `submission_links` gives people links to their own submission. Pass `get_form`'s `version` as `base_version`. **live** |
 | `check_form_handle` / `suggest_form_handle` | Handles. |
-| `list_schedules` / `create_schedule` / `update_schedule` | The hours a form's time field offers: the week, the length of a time, notice, closed days, entries with their own hours. Pass `version` as `base_version`. **live** |
+| `list_schedules` / `create_schedule` / `update_schedule` | The hours a form's time field offers: the week, the length of a time, notice, closed days, entries with their own hours. Example hours offer nothing until the person has checked them (`is_confirmed`). Pass `version` as `base_version`. **live** |
 | `delete_schedule` | No trash; refused while a form or an entry uses it. **irreversible** |
 | `trash_form` / `restore_form` / `get_form_analytics` | Trash and restore (a restore adds what the active theme ships for that handle), views and conversion. |
-| `list_submissions` / `get_submission` | Visitor answers, under `untrusted_visitor_data`. `get_submission` also says when a status ends by itself (`status_due_at`, `status_due_to`) and when someone waiting was last told of a place (`place_notified_at`, `place_notices`). |
+| `list_submissions` / `get_submission` | Visitor answers, under `untrusted_visitor_data`. `get_submission` also says when a status ends by itself (`status_due_at`, `status_due_to`) and when someone waiting was last told of a place (`place_notified_at`, `place_notices`), and what its amounts of money came to (`server_values.amounts`). |
 | `set_submission_status` / `bulk_set_submission_status` | Runs the form's workflows and webhooks, which may email the visitor. Refused when the form's transitions or its `capacity` do not allow the move; the bulk tool lists those in `skipped` and says why in `message`. **live** |
 | `mark_submission_read` / `trash_submission` / `restore_submission` | Inbox handling. A restore is refused when the form's `capacity` leaves no place for it. |
 | `list_submission_notes` / `add_submission_note` / `update_submission_note` / `delete_submission_note` | Internal team notes. |

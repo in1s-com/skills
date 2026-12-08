@@ -146,9 +146,14 @@ reuse it where it exists.
   Reuse the theme's `snippets/form-fields.liquid`.
 - **The `form` object:** `handle`, `name`, `fields`, `submit_label`, `success_message`, `errors`,
   `posted_successfully?`, `submission`, `captcha_required?`, `captcha_script`, `session`, `capacity_full?`,
-  `capacity_remaining`, `accepts_when_full?`, `overflow?`.
+  `capacity_remaining`, `accepts_when_full?`, `overflow?`, `currency` (of a form with an amount of money).
 - **Each field:** `id`, `type`, `label`, `name`, `value`, `error`, `options`, `required?`, `visible?`, `conditions`,
-  `sub_fields`, `limited?`, `scheduled?`, `schedule`, `timezone`.
+  `sub_fields`, `limited?`, `scheduled?`, `schedule`, `timezone`, `entries`, `entry_choice?`, `amount?`, `precision`,
+  `computed_value`.
+- **A calculated field** has a `computed_value` only after a refused submit. Print an amount of money (`field.amount?`) as
+  `{{ field.computed_value | escape | money_with_currency: form.currency }}`, any other with `round: field.precision`.
+- **After a submit**, `form.submission.links.view` is the sender's own page and `form.submission.links.<key>` each action's
+  link, on a form with `submission_links`. Whoever has one can use it: print it only there.
 - **Places left and times from a schedule:** see below.
 - **`form.session`** is what a visitor typed. It is hostile: `| escape` text, `| times: 1` numbers, and a link only
   through a `safe-relative-url` snippet. Few themes ship one, so check `snippets/`, and print no visitor-written link
@@ -188,7 +193,11 @@ While a form's owner shows its places (`capacity.visitors_see`), each option of 
 - **When the places cannot be read** (any error, no network), take every mark off and enable every option the script
   disabled. Never show a choice as full because a request failed: the submit decides.
 - **Declare it** once the theme marks full options: `"form_availability": 1` in `theme_info`'s `theme_supports`, in
-  `config/settings_schema.json`. Without it the panel tells the owner that the theme does not show places.
+  `config/settings_schema.json`, or `2` when it also lists the times of a schedule (below). Without it the panel tells the
+  owner that the theme does not show places.
+- **The shipped themes have all of this** in `snippets/places.liquid`, `snippets/form-choice.liquid`,
+  `assets/availability.js` and `assets/availability.css`. In a theme made from one, keep them and the calls in
+  `snippets/form-fields.liquid`; `--places-chosen` and `--places-chosen-text` on `.places__days` colour the chosen day.
 
 ### Times from a schedule
 
@@ -217,6 +226,34 @@ A `time` field can offer the website's opening hours. It is then `field.schedule
   `values[{field.schedule.date_field}]=YYYY-MM-DD`, and `values[{field.schedule.entry_field}]` when there is one.
   `field={field.schedule.date_field}` answers the days that have any. `"full": null` means not counted, not free.
 - **When the times cannot be read**, put the time input back. The submit refuses a time that is not offered.
+
+### A person or place to choose
+
+Print an `entity_reference` field as a hidden input with `field.resolved_value`, which the page fills in, except when
+`field.entry_choice?` is true: the form's limit or its hours depend on it and the visitor must choose.
+
+```liquid
+{% if field.entry_choice? %}
+  {% assign chosen = field.value | append: '' %}
+  <select name="{{ field.name }}"{% if field.required? %} required{% endif %}>
+    <option value="">{% if field.required? %}{{ 'forms.times.choose' | t }}{% else %}{{ 'forms.times.anyone' | t }}{% endif %}</option>
+    {% for entry in field.entries %}
+      {% assign id = entry.id | append: '' %}
+      <option value="{{ entry.id }}"{% if id == chosen %} selected{% endif %}>{{ entry.title | escape }}</option>
+    {% endfor %}
+  </select>
+{% endif %}
+```
+
+- **`field.entries`** are the published entries of the field's one list, in its order, at most 50.
+- **The words** `forms.places.*` and `forms.times.*` come from the platform in every language a site can publish, unless the
+  theme or the website has its own.
+
+### Hours a theme ships
+
+`schedules/<handle>.json` holds example hours for a form the theme ships: `name`, `days` (all seven), `every_minutes`,
+`notice_minutes` and `days_ahead`. They are created only with a new form whose `time` field names that handle, and offer no
+time until the owner has checked them.
 
 ## Search
 

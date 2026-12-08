@@ -11,6 +11,20 @@ The version covers the whole form, its settings as well as its fields: if the an
 read it, read it again and redo the change. `update_data_list` takes `field_changes` and `base_version` the same way
 (`get_data_list` answers `version`).
 
+## A ready-made form
+
+`list_form_presets` lists them (contact, booking, order, survey and more). `create_form` with `"preset": "<key>"` makes the
+whole form with its statuses, limit and workflows in one step, all or nothing.
+
+- **Send only `name`, `handle` and the hours with it**; change the rest afterwards with `update_form`. Send the `handle`, so a
+  call you repeat is refused and makes no second form. A preset with workflows needs the workflows edit permission.
+- **A preset with `hours`** takes `schedule`, the handle of one of the website's schedules, which is needed when it has
+  any. `"example_hours": true` makes the preset's example hours instead; a website without schedules gets them by itself.
+- **Example hours offer no time until the person has checked them.** The answer's `unchecked_schedule_id` names them. Show the
+  person the hours and the website's time zone, then send `"is_confirmed": true` with `update_schedule`. Never decide it
+  yourself; it cannot be taken back.
+- `notice` in the answer says what was left out for the token's role: tell the person.
+
 ## The form
 
 | Setting | Rules |
@@ -24,6 +38,7 @@ read it, read it again and redo the change. `update_data_list` takes `field_chan
 | `email_team` | Default `true`: each submission is emailed to the people who can see the form's submissions (the owner, and members whose role allows it), each by their own notification settings. A form with `newsletter_config` defaults to `false`, because a signup is a subscriber, not an enquiry; leave it off there. Changing it needs the submissions edit permission. |
 | `notification_emails` | Up to 20 OTHER addresses emailed on every submission: a shared inbox, someone without an account. Never add the owner's or a member's address; they are emailed already through `email_team`. Needs the submissions edit permission. |
 | `notification_subject` / `notification_intro` | Liquid over the submission, up to 200 / 2,000 characters: `New booking {{ reference_number }} from {{ name }}`. Both read the values listed for a submission under "Values in templates", `site` included. |
+| `currency` | The ISO 4217 code of the form's amounts of money when it is not the website's; null for the website's (`update_settings`, `storeDetails.currency`). |
 | `retention_days` | 1–3650: submissions older than this are **deleted for good**, daily. Needs submissions delete and may-publish. Ask first. |
 
 Translatable values are `{"l10n": true, "en": "…"}`; the language keys are two letters.
@@ -48,7 +63,7 @@ options per field, 50 repeater sub-fields. Any text answer is at most 65,535 cha
 | `file` | `allowed_types` (extensions, such as `["pdf", "jpg"]`; empty allows any safe type) and `max_file_size` (MB, up to 50, default 10). One file per field. Executables are refused. Files are private and never shown publicly. |
 | `hidden` | `value_from`, a Liquid path the theme fills in when it draws the form: under `entry`, `data_list`, `route`, `site`, `section` or `form` (`entry.id`, `route.title`), or exactly `request.path` or `request.host`. A visitor can change it, so treat it as visitor data. |
 | `repeater` | `sub_fields` (any type but file, hidden, repeater, calculated), `min_rows` (default 1), `max_rows` (default 50). |
-| `calculated` | `formula` and `precision` (0–10, default 2). Computed on the server at submit. |
+| `calculated` | `formula` and `precision` (0–10, default 2). Computed on the server at submit. With `"amount": true` it is money: see "Amounts of money". |
 | `entity_reference` | `reference_list`: a data list handle (optional). The answer is a published entry's id: "which product", "which event". |
 | `submission_reference` | `reference_form`: a form handle. The answer is a submission's id: replies, threads. |
 | `header`, `paragraph` | Display only. A header shows its `label`; a paragraph shows its `info`. |
@@ -74,6 +89,32 @@ options per field, 50 repeater sub-fields. Any text answer is at most 65,535 cha
   - a repeater's row count: `COUNT(items)`.
 - **Not allowed:** a repeater column inside `ROUND`, and loops between calculated fields.
 - A calculated field cannot drive a condition.
+
+### Amounts of money
+
+```json
+{"id": "total", "type": "calculated", "label": {"l10n": true, "en": "Total"}, "amount": true, "formula": "product.price * quantity"}
+```
+
+The server works an amount out when the form is sent, so a visitor cannot change it. Use one for every price: a price in a
+`hidden` field is the visitor's to change.
+
+- **A currency must be chosen**, the website's or the form's. It decides the decimals: none for JPY, three for KWD.
+- **Only an amount can read a price from a data list.** `product.price` is the number field `price` of the entry chosen in
+  `product`; over a repeater, `SUM(items.product.price * items.quantity)`.
+- **What it reads must be `required` and have no `conditions`:**
+  - a `number` with a `min` of 0 or more (whole numbers unless it has a `step`);
+  - a `select` or `radio` whose values are plain numbers;
+  - an `entity_reference` with a `reference_list` that has that number field, not translatable;
+  - another calculated field.
+- **A number that lowers the price needs a `max`**, and a `COUNT` of rows that shares it out needs the repeater's `max_rows`.
+  Rows that raise a price may not lower it too. The save is refused, with the reason, when a visitor could leave the price
+  out or bring it down.
+- **Read what was ordered from `get_submission`'s `server_values.amounts`**: each with its `decimal` and `currency`. Not from
+  the number in the answers.
+- **The list side:** `get_data_list` answers `amountForms`, the forms that take a price from the list. `update_data_list`
+  answers `warnings` when a change breaks one, and while the list is in the trash those forms refuse orders that need it:
+  tell the person first.
 
 ### Conditions (show a field only when…)
 
@@ -170,6 +211,32 @@ options per field, 50 repeater sub-fields. Any text answer is at most 65,535 cha
 - **To offer the place to one person at a time**, start that workflow with a `set_status` to a status that takes a place
   and has a `timeout` back to `overflow_status`. An offer that lapses goes to the next in turn.
 
+### Links to one submission
+
+`submission_links` gives each person a page for their own submission, and links that act on it: cancel a booking, check in
+a ticket at the door. Null turns it off.
+
+```json
+{
+  "view": {"fields": ["date", "guests"]},
+  "actions": [
+    {"key": "cancel", "label": {"l10n": true, "en": "Cancel my booking"}, "from": ["registered"], "to": "cancelled", "who": "holder"},
+    {"key": "check_in", "label": {"l10n": true, "en": "Check in"}, "from": ["registered"], "to": "attended", "who": "team"}
+  ]
+}
+```
+
+- **`view`** is the page: the status, the reference number and these answers, never a file, hidden or
+  `submission_reference` field. Null is no page.
+- **An action** moves the submission from one of `from` to `to`, by `status_transitions` and the limit. At most 10.
+- **`"who": "holder"` is anyone who has the link**, without signing in, also someone it is forwarded to. `minutes` ends that
+  link some time after it is sent. **`"team"`** opens the panel and works only for people who may edit the submissions.
+- **Nothing is sent by itself.** Print the links in an email step: `{{ submission.links.view }}`,
+  `{{ submission.links.cancel }}`, and a QR code as `<img src="{{ submission.links.check_in | qr_image_url }}" alt="Ticket">`.
+- **Keep a `key` once links were sent:** they name it.
+- It needs the submissions edit permission and is replaced whole on an update. Ask the person before you show answers or add
+  a `holder` action. No tool reads a submission's links or ends those sent: that is in the panel.
+
 ### Hours on a form
 
 A schedule holds the hours a website offers times in: `list_schedules`, `create_schedule`, `update_schedule`,
@@ -198,6 +265,7 @@ A schedule holds the hours a website offers times in: `list_schedules`, `create_
 - **An update** changes only what you send, each part whole. Answers already given stay, also outside the new hours. Pass
   `version` as `base_version`. **A delete** has no trash and is refused while a form or an entry uses the schedule.
 - The hours and closed days are public.
+- **`"is_confirmed": false`** in `list_schedules` means example hours that offer no time yet: see "A ready-made form".
 
 Then name it on one top-level `time` field of the form:
 
@@ -211,9 +279,10 @@ Then name it on one top-level `time` field of the form:
 - **For one booking a time**, set `capacity` to `{"limit": 1, "per_fields": ["date", "time"], "visitors_see":
   "availability"}`, with the entry field in `per_fields` when there is one. Without a limit any number can take a time.
 - **Each form counts its own places**: two forms with the same hours can each take the same time.
-- **Most themes do not list the times.** Visitors then type one, and a time that is not offered is refused when the form is
-  sent. Say so to the person, and put the times in the field's `info`. Many themes also keep an `entity_reference` field
-  hidden, so a visitor cannot choose a person there.
+- **The themes in1s ships list the days and times**, mark what is full and let the visitor choose the entry, the first 50 of
+  its list. `get_form` answers `theme_lists_times`. When it is `false` (a theme with its own form code), visitors type a time,
+  and one that is not offered is refused when the form is sent: tell the person, or add the change under "Times from a
+  schedule" in the theme skill's reference.
 
 ### Places left
 
@@ -295,7 +364,9 @@ entry or schedule trigger.
 
 - **A submission:** each answer by field id (`{{ email }}`), `{{ reference_number }}`, `{{ form.name }}`,
   `{{ form.handle }}`, and `{{ submission.id }}` / `status` / `created_at`. An `entity_reference` answer reads as its
-  entry: `{{ product.title }}`.
+  entry: `{{ product.title }}`. `{{ durations.<field> }}` is how many minutes the time in that `time`, `select` or `radio`
+  field lasts: as the website's hours said when it was chosen, or as a choice such as `09:00-10:30` says, else 60. Use it for
+  the end of a calendar event.
 - **An entry trigger:** its field values, `{{ entry.title }}`, `{{ data_list.handle }}`.
 - **A schedule:** `{{ schedule.date }}`, `{{ schedule.time }}`.
 - **After a `find_submission` step:** `{{ found.<output_as>.<field> }}`.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.27.0 — 2026-12-08
+
+- Amounts of money: `"amount": true` on a calculated field, what its formula may read, the website's and a form's `currency`,
+  `server_values.amounts` in `get_submission`, and `amountForms` in `get_data_list` (forms and workflows, tool map).
+- Links to one submission: `submission_links`, a person's own page, cancelling by link, and tickets to check in (forms and
+  workflows).
+- `create_form` makes a ready-made form whole with `preset`; example hours wait for the person (`is_confirmed`).
+- `{{ durations.<field> }}` in emails: how long a booked time lasts.
+- Every theme in1s ships now lists free days and times and lets a visitor choose a person or place. Themes read
+  `field.entries`, `field.entry_choice?`, `field.amount?` and `form.currency`, and can ship `schedules/` (data list templates).
+
 ## 1.26.0 — 2026-12-08
 
 - Schedules, the hours a website offers times in: `list_schedules`, `create_schedule`, `update_schedule` and
