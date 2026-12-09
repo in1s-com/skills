@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.28.0 — 2026-12-09
+
+- Bookings as long as what is chosen: `schedule.length`, `capacity.by: "span"`, the schedule's `pause_minutes`, who does
+  which service (`offers_field`) and "anyone" (`anyone`), where the platform has opened them (forms and workflows, tool map).
+- A team link's QR code on the person's own page: `code_on_page` (forms and workflows).
+- Themes send `field.schedule.length_field` when they ask for times, offer `any` when `field.anyone?`, and read
+  `field.offers` (data list templates).
+
 ## 1.27.1 — 2026-12-08
 
 - A recipe for bookings and for an event with tickets, and the recipe for a form starts from a ready-made one (recipes).

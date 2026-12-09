@@ -231,6 +231,9 @@ a ticket at the door. Null turns it off.
 - **An action** moves the submission from one of `from` to `to`, by `status_transitions` and the limit. At most 10.
 - **`"who": "holder"` is anyone who has the link**, without signing in, also someone it is forwarded to. `minutes` ends that
   link some time after it is sent. **`"team"`** opens the panel and works only for people who may edit the submissions.
+- **`"code_on_page": true`** on a `team` action also puts its QR code on the person's own page (so `view` must be set)
+  while the action is possible: someone who lost the email but kept the link still has a ticket to show at the door. Only a
+  `team` action takes it.
 - **Nothing is sent by itself.** Print the links in an email step: `{{ submission.links.view }}`,
   `{{ submission.links.cancel }}`, and a QR code as `<img src="{{ submission.links.check_in | qr_image_url }}" alt="Ticket">`.
 - **Keep a `key` once links were sent:** they name it.
@@ -278,11 +281,42 @@ Then name it on one top-level `time` field of the form:
 - **Make the date and the time required**: a submission without a time is not checked against the hours.
 - **For one booking a time**, set `capacity` to `{"limit": 1, "per_fields": ["date", "time"], "visitors_see":
   "availability"}`, with the entry field in `per_fields` when there is one. Without a limit any number can take a time.
-- **Each form counts its own places**: two forms with the same hours can each take the same time.
+- **Each form counts its own places**: two forms with the same hours can each take the same time, unless their bookings take
+  as long as what is chosen (below).
 - **The themes in1s ships list the days and times**, mark what is full and let the visitor choose the entry, the first 50 of
   its list. `get_form` answers `theme_lists_times`. When it is `false` (a theme with its own form code), visitors type a time,
   and one that is not offered is refused when the form is sent: tell the person, or add the change under "Times from a
   schedule" in the theme skill's reference.
+
+### Bookings as long as what is chosen
+
+A haircut takes 30 minutes and colouring 90, done by whoever is free. **Only where `create_form`'s `fields` description
+names `"by": "span"`**: the platform opens it for all websites at once, and until then a save is refused with "cannot be set
+yet".
+
+```json
+{"id": "time", "type": "time", "label": {"l10n": true, "en": "Time"}, "required": true,
+ "schedule": {"handle": "salon", "date_field": "date", "entry_field": "barber",
+              "length": {"field": "service", "minutes": "minutes"}, "offers_field": "services", "anyone": true}}
+```
+
+with `"capacity": {"limit": 1, "by": "span", "per_fields": ["date", "time", "barber"], "visitors_see": "availability"}`.
+
+- **`length.field`** is an `entity_reference` field (the service) and **`length.minutes`** a number field of its list: 5 to
+  1,440 in each published entry. A choice without a readable length offers no time and is refused.
+- **The two go together**: `limit` 1, `by` `"span"`, `per_fields` the date, the time and the person (when there is one), no
+  `count_field` and no waiting list. No two bookings then share a moment of one person, or of the form where nobody is
+  chosen, whichever form took them.
+- **`pause_minutes`** on the schedule (0 to 240, 0 when left out) keeps the person free after each such booking. It may run
+  past closing.
+- **`offers_field`** is a reference field of the people's list naming which services each of them does. Without it everybody
+  does everything; with it, someone whose field is empty does nothing. The form's settings in the panel name who does nothing
+  yet and what nobody does.
+- **`"anyone": true`** lets a visitor send `any` in place of a person. The submit gives the booking to whoever is free with the
+  largest part of their own hours of that day free, and the visitor reads who after the success message. The person field
+  must then be required, have no conditions, and be read by no amount and no other field's conditions.
+- **Turning a length on places the bookings to come** (at most 500); the save is refused, naming one, when it cannot read
+  where one goes. While a form has bookings to come, the fields that say the date, the time and who stay as they are.
 
 ### Places left
 
@@ -315,7 +349,8 @@ GET /forms/booking/availability?field=date&from=2026-12-01&days=31
 - **`from`** is `YYYY-MM-DD`, today when left out and never earlier; **`days`** is 1 to 62, 31 when left out.
 - **`remaining`** is `null` under `availability`.
 - **Times from a schedule** are listed too, whatever `visitors_see` says: `field` is the `time` field, with the date (and the
-  entry) in `values`, or its date field for the days that have any. Only what can be chosen now is listed, each time with a
+  entry, and the field that says the length when there is one) in `values`, or its date field for the days that have any.
+  Only what can be chosen now is listed, each time with a
   `label`, and the answer adds `timezone` (`{"id", "name"}`) and, for days, `last_day`. `"full": null` means not counted,
   not free.
 - **Errors:** 422 for a question the form does not answer, 429 over 60 requests a minute per visitor, 503 with

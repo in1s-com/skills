@@ -148,8 +148,8 @@ reuse it where it exists.
   `posted_successfully?`, `submission`, `captcha_required?`, `captcha_script`, `session`, `capacity_full?`,
   `capacity_remaining`, `accepts_when_full?`, `overflow?`, `currency` (of a form with an amount of money).
 - **Each field:** `id`, `type`, `label`, `name`, `value`, `error`, `options`, `required?`, `visible?`, `conditions`,
-  `sub_fields`, `limited?`, `scheduled?`, `schedule`, `timezone`, `entries`, `entry_choice?`, `amount?`, `precision`,
-  `computed_value`.
+  `sub_fields`, `limited?`, `scheduled?`, `schedule`, `timezone`, `entries`, `entry_choice?`, `anyone?`, `offers`, `amount?`,
+  `precision`, `computed_value`.
 - **A calculated field** has a `computed_value` only after a refused submit. Print an amount of money (`field.amount?`) as
   `{{ field.computed_value | escape | money_with_currency: form.currency }}`, any other with `round: field.precision`.
 - **After a submit**, `form.submission.links.view` is the sender's own page and `form.submission.links.<key>` each action's
@@ -224,7 +224,9 @@ A `time` field can offer the website's opening hours. It is then `field.schedule
   so print the plain time input then. `option.value` is `HH:MM`, `option.label` the time in the page's language.
 - **Say `field.timezone` beside them.**
 - **Once a date is chosen, a script asks** `/forms/{handle}/availability?field={field.id}` with
-  `values[{field.schedule.date_field}]=YYYY-MM-DD`, and `values[{field.schedule.entry_field}]` when there is one.
+  `values[{field.schedule.date_field}]=YYYY-MM-DD`, `values[{field.schedule.entry_field}]` when there is one, and
+  `values[{field.schedule.length_field}]` when there is one: the length then depends on what is chosen there (a service),
+  and no time is listed before it is.
   `field={field.schedule.date_field}` answers the days that have any. `"full": null` means not counted, not free.
 - **When the times cannot be read**, put the time input back. The submit refuses a time that is not offered.
 
@@ -238,6 +240,7 @@ Print an `entity_reference` field as a hidden input with `field.resolved_value`,
   {% assign chosen = field.value | append: '' %}
   <select name="{{ field.name }}"{% if field.required? %} required{% endif %}>
     <option value="">{% if field.required? %}{{ 'forms.times.choose' | t }}{% else %}{{ 'forms.times.anyone' | t }}{% endif %}</option>
+    {% if field.anyone? %}<option value="any"{% if chosen == 'any' %} selected{% endif %}>{{ 'forms.times.anyone' | t }}</option>{% endif %}
     {% for entry in field.entries %}
       {% assign id = entry.id | append: '' %}
       <option value="{{ entry.id }}"{% if id == chosen %} selected{% endif %}>{{ entry.title | escape }}</option>
@@ -247,6 +250,10 @@ Print an `entity_reference` field as a hidden input with `field.resolved_value`,
 ```
 
 - **`field.entries`** are the published entries of the field's one list, in its order, at most 50.
+- **When `field.anyone?` is true**, also print an option with the value `any`: the visitor leaves the choice to the form, and
+  `form.success_message` then says who it is. A required field keeps its empty first option.
+- **`field.offers`**, when it is not nil, names by entry id the ids of what each entry does (`{"12": [4, 7]}`). A script
+  disables the people who do not do the chosen service. Nil means everybody does everything.
 - **The words** `forms.places.*` and `forms.times.*` come from the platform in every language a site can publish, unless the
   theme or the website has its own.
 
