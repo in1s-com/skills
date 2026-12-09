@@ -117,6 +117,7 @@ with `{{ entry.published_at | in_timezone | date: '%B %d, %Y' }}`. A `date` fiel
 | video_url | `{{ entry.x \| external_video_tag }}` |
 | select, radio, checkbox_group **labels** | `{{ entry.x \| option_label: entry, 'x' }}` (the stored value is the option's `value`) |
 | reference, single | an entry object, or blank: `entry.author.url`, `entry.author.title` |
+| ids from elsewhere (a cart's lines) | `{% assign products = form.session.items \| map: 'product' \| entries_by_id: 'products' %}`: the published entries of that list, in the order given, each once, at most 100; anything that is not an id is skipped. Match a line with `products \| find: 'id', line.product \| times: 1`. Print prices from the entry, never from the line |
 | reference, multiple | a list of entry objects, the first 50 in the order set: `{% for post in entry.related %}` |
 | structure | a list of rows: `{% for row in entry.faq %}{{ row.question \| escape }}{% endfor %}` |
 
@@ -146,7 +147,8 @@ reuse it where it exists.
   Reuse the theme's `snippets/form-fields.liquid`.
 - **The `form` object:** `handle`, `name`, `fields`, `submit_label`, `success_message`, `errors`,
   `posted_successfully?`, `submission`, `captcha_required?`, `captcha_script`, `session`, `capacity_full?`,
-  `capacity_remaining`, `accepts_when_full?`, `overflow?`, `currency` (of a form with an amount of money).
+  `capacity_remaining`, `accepts_when_full?`, `overflow?`, `currency` (of a form with an amount of money), `takes_payment?`
+  (the form is paid online once sent: leave out a payment choice of your own).
 - **Each field:** `id`, `type`, `label`, `name`, `value`, `error`, `options`, `required?`, `visible?`, `conditions`,
   `sub_fields`, `limited?`, `scheduled?`, `schedule`, `timezone`, `entries`, `entry_choice?`, `anyone?`, `offers`, `amount?`,
   `precision`, `computed_value`.

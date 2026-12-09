@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.29.0 — 2026-12-09
+
+- `entries_by_id`: entries of a list from ids held elsewhere, such as a cart's lines, with prices read from the entry
+  (data list templates).
+- `form.takes_payment?`: a form paid online once sent, so a theme leaves out its own choice of payment (data list templates).
+
 ## 1.28.0 — 2026-12-09
 
 - Bookings as long as what is chosen: `schedule.length`, `capacity.by: "span"`, the schedule's `pause_minutes`, who does
