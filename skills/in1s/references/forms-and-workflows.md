@@ -13,8 +13,9 @@ read it, read it again and redo the change. `update_data_list` takes `field_chan
 
 ## A ready-made form
 
-`list_form_presets` lists them (contact, booking, order, survey and more). `create_form` with `"preset": "<key>"` makes the
-whole form with its statuses, limit and workflows in one step, all or nothing.
+`list_form_presets` lists them (contact, booking, table reservation, class enrolment, application, order, survey and more).
+`create_form` with `"preset": "<key>"` makes the whole form with its statuses, limit, links and workflows in one step, all or
+nothing. Their texts come in eight languages (ar, bn, en, es, fr, hi, pt, ru); the form keeps the website's.
 
 - **Send only `name`, `handle`, and the hours or the list it needs, with it**; change the rest afterwards with `update_form`. Send the `handle`, so a
   call you repeat is refused and makes no second form. A preset with workflows needs the workflows edit permission.
@@ -26,7 +27,10 @@ whole form with its statuses, limit and workflows in one step, all or nothing.
   offers no times for that reason (null once it is open).
 - **A preset with `needs.list`** (an order) takes `list`, the handle of the data list its field `needs.list.field` chooses
   from (the products), and `number_field`, the id of that list's number field it counts on (`needs.list.number` says what
-  for, such as stock). When the list has none, ask the person, add it with `update_data_list`, then send its id.
+  for, such as stock). When the list has none, ask the person, add it with `update_data_list`, then send its id. One with
+  `needs.list.price` (an order's total) also takes `price_field`, the id of that list's number field that holds the price.
+- **A preset with an amount** (an order's total) is in the website's currency; on a website without one, send `currency`
+  (ISO 4217) too.
 - `notice` in the answer says what was left out for the token's role: tell the person.
 
 ## The form
@@ -53,6 +57,10 @@ Every field has `id` (a lowercase letter, then lowercase letters, digits or `_`;
 also have `required`, `placeholder`, `info` (help text), `default`, `conditions` and `owner_label`: the team's own name
 of the field in their emails and the panel, for a label written to the visitor ("Name" for "Your name"). A top-level field may set
 `"unique": true`, which refuses a repeat value; `unique_window_minutes` limits that to a time window.
+A `select` or `radio` may say that each option has a number on the entry a reference field of the form chooses:
+`"option_numbers": {"through": "event", "prefix": "price_", "label": "Price"}`, the list field being `prefix` + the option's
+value as `handleize` makes it, with `-` as `_` (a ticket type VIP is the event's `price_vip`). A theme reads the numbers; add
+each such number field to the list with `update_data_list` when you add an option.
 
 Reserved ids: `form_type`, `utf8`, `_honeypot`, `_captcha_token`, `_token`, `_method`. Limits: 200 fields, 300
 options per field, 50 repeater sub-fields. Any text answer is at most 65,535 characters, and a submission at most
@@ -356,7 +364,9 @@ GET /forms/booking/availability?field=date&from=2026-12-01&days=31
 {"field": "time_slot", "options": [{"value": "09:00", "full": true, "remaining": 0}, {"value": "10:00", "full": false, "remaining": 2}]}
 ```
 
-- **`field`** is a `select`, `radio` or `date` field of `per_fields`. For a date, each `value` is a day.
+- **`field`** is a `select`, `radio`, `date` or `entity_reference` field of `per_fields`. For a date, each `value` is a
+  day; for a reference field, each published entry of its list (the first 100) with its title as `label`, as a timetable's
+  sessions. Not the person of a time from a schedule: their hours say who is free.
 - **`values[<field id>]`** gives every other `per_fields` field. Sent blank it means "no answer", for a field that may
   have none. When you ask for days, one `select` or `radio` may be left out: a day is then full when all its options are.
 - **`from`** is `YYYY-MM-DD`, today when left out and never earlier; **`days`** is 1 to 62, 31 when left out.
@@ -366,6 +376,11 @@ GET /forms/booking/availability?field=date&from=2026-12-01&days=31
   Only what can be chosen now is listed, each time with a
   `label`, and the answer adds `timezone` (`{"id", "name"}`) and, for days, `last_day`. `"full": null` means not counted,
   not free.
+- **The next free time:** `GET /forms/<handle>/availability?next=1` answers `{"next": {"date", "value", "label",
+  "entry"?}}` or `"next": null`, the earliest time still free within 31 days from today, of the form's time from a schedule
+  (`field` may be left out). Send the other fields the times depend on in `values`, but not the date or the time; without
+  the person, the first 12 of the list are asked and `entry` says who. A theme asks it from the browser, so the page can stay
+  cached, and keeps the owner's own words when nothing comes back.
 - **Errors:** 422 for a question the form does not answer, 429 over 60 requests a minute per visitor, 503 with
   `Retry-After` when it is busy. None of them means full: the submit decides.
 - **`GET /forms/<handle>/schema`** answers `availability` (`{"fields": [...], "shows_remaining": false}`, or `null`), `capacity_full`

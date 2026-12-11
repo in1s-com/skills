@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.31.0 — 2026-12-11
+
+- Ready-made forms: table reservation and class enrolment, an application with accept and decline links for the team, an
+  order with its total (`price_field`, and `currency` on a website without one), every preset's texts in eight languages
+  (forms and workflows).
+- `option_numbers`: each option of a select has a number on the entry a reference field chooses, such as a ticket type's
+  price on the event (forms and workflows).
+- The availability endpoint lists a reference field's entries with their places, and `next=1` answers the next free time
+  (forms and workflows).
+
 ## 1.30.0 — 2026-12-11
 
 - Bookings by day: `list_submissions` `booked` (`today`, `upcoming`, `all`), and `needs_attention` where payments are open
