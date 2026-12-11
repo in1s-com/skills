@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.30.0 — 2026-12-11
+
+- Bookings by day: `list_submissions` `booked` (`today`, `upcoming`, `all`), and `needs_attention` where payments are open
+  (tool map).
+- Hours nobody has checked: `unchecked_schedule_id` in `get_form` and `list_forms`, `field.hours_unchecked?` in themes
+  (forms and workflows, tool map, data list templates).
+- A status change that frees a place tells the waiting list, and the answer says so in `waiting_list`; the panel's words:
+  "waiting list" for places, "back in stock" for `waitlist_config`, "Waiting list", "Checked in", "Declined" (forms and
+  workflows).
+- An order preset's `list` and `number_field`, a field's `owner_label`, `send_email`'s `to_team`, the branded layout of
+  workflow emails (`branded_layout`), holder links that close before the booking (`closes_hours_before`) or the event
+  (`closes_from`), a reference answer printed as its title, `lengths` beside `durations` (forms and workflows, tool map).
+- A data list's `singularName` (tool map, field values) and `data_list.singular_name`.
+- One rule for what a visitor reads: `time_label`, `money_text`, a day as Friday 11 December 2026; `field.timezone_id`,
+  `field.timezone_offset`, `form.submission.durations` (theme development, data list templates).
+- Seeded entries can name seeded entries of other lists in their reference fields (theme development).
+
 ## 1.29.0 — 2026-12-09
 
 - `entries_by_id`: entries of a list from ids held elsewhere, such as a cart's lines, with prices read from the entry

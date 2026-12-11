@@ -16,13 +16,17 @@ read it, read it again and redo the change. `update_data_list` takes `field_chan
 `list_form_presets` lists them (contact, booking, order, survey and more). `create_form` with `"preset": "<key>"` makes the
 whole form with its statuses, limit and workflows in one step, all or nothing.
 
-- **Send only `name`, `handle` and the hours with it**; change the rest afterwards with `update_form`. Send the `handle`, so a
+- **Send only `name`, `handle`, and the hours or the list it needs, with it**; change the rest afterwards with `update_form`. Send the `handle`, so a
   call you repeat is refused and makes no second form. A preset with workflows needs the workflows edit permission.
 - **A preset with `hours`** takes `schedule`, the handle of one of the website's schedules, which is needed when it has
   any. `"example_hours": true` makes the preset's example hours instead; a website without schedules gets them by itself.
 - **Example hours offer no time until the person has checked them.** The answer's `unchecked_schedule_id` names them. Show the
   person the hours and the website's time zone, then send `"is_confirmed": true` with `update_schedule`. Never decide it
-  yourself; it cannot be taken back.
+  yourself; it cannot be taken back. `get_form` and `list_forms` answer `unchecked_schedule_id` too, while a booking form
+  offers no times for that reason (null once it is open).
+- **A preset with `needs.list`** (an order) takes `list`, the handle of the data list its field `needs.list.field` chooses
+  from (the products), and `number_field`, the id of that list's number field it counts on (`needs.list.number` says what
+  for, such as stock). When the list has none, ask the person, add it with `update_data_list`, then send its id.
 - `notice` in the answer says what was left out for the token's role: tell the person.
 
 ## The form
@@ -46,7 +50,8 @@ Translatable values are `{"l10n": true, "en": "…"}`; the language keys are two
 ## Fields
 
 Every field has `id` (a lowercase letter, then lowercase letters, digits or `_`; unique), `type` and `label`. It may
-also have `required`, `placeholder`, `info` (help text), `default` and `conditions`. A top-level field may set
+also have `required`, `placeholder`, `info` (help text), `default`, `conditions` and `owner_label`: the team's own name
+of the field in their emails and the panel, for a label written to the visitor ("Name" for "Your name"). A top-level field may set
 `"unique": true`, which refuses a repeat value; `unique_window_minutes` limits that to a time window.
 
 Reserved ids: `form_type`, `utf8`, `_honeypot`, `_captcha_token`, `_token`, `_method`. Limits: 200 fields, 300
@@ -160,6 +165,11 @@ The server works an amount out when the form is sent, so a visitor cannot change
   refused for the limit.
 - Every real status change runs the form's `form.status_changed` workflows and its webhooks. Setting the same status
   again runs nothing.
+- A move out of a status that takes a place, on a form that keeps a waiting list, tells the people waiting that a place is
+  free (`form.capacity_available`); the answer of `set_submission_status` or `bulk_set_submission_status` then carries
+  `waiting_list`. Moving the submission back does not take that back, so say it before you move.
+- The ready-made forms name their statuses in the panel's words, such as "Waiting list", "Checked in" and "Declined";
+  write yours the same way, and say "waiting list" for places and "back in stock" for `waitlist_config`.
 
 ### A status that moves by itself
 
@@ -184,7 +194,7 @@ The server works an amount out when the form is sent, so a visitor cannot change
 | Setting | Shape | What it does |
 |---|---|---|
 | `capacity` | `{"limit": 40, "count_statuses": ["confirmed"], "per_fields": ["day"], "count_field": "guests", "visitors_see": "availability", "when_full": "refuse"}` | Replaced whole on an update: send every key you keep. Refuses submissions past the limit. It counts only `count_statuses` (empty means all), per value of `per_fields` (for example per day), or sums `count_field` instead of counting. With `count_field`, a submission must fit whole: a party of 4 is refused when 3 places are left, and a negative quantity counts as 0. A half-filled session holds a place for 30 minutes. While CAPTCHA does not run, a form takes at most 200 submissions whatever the limit. `visitors_see`: "Places left" below. `when_full`: "Waiting list" below. |
-| `waitlist_config` | `{"status": "waitlist", "reference_field": "<entity_reference field>", "capacity_field": "<number field of that list>", "max_notify": 5}` | For an item of a data list that is out of stock, not for a full form. When the referenced entry's capacity rises above 0, up to `max_notify` waiting submissions fire `form.waitlist_available`. |
+| `waitlist_config` | `{"status": "waitlist", "reference_field": "<entity_reference field>", "capacity_field": "<number field of that list>", "max_notify": 5}` | "Back in stock" in the panel: for an item of a data list that is out of stock, not for a full form (that is the waiting list, `capacity.when_full`). When the referenced entry's capacity rises above 0, up to `max_notify` waiting submissions fire `form.waitlist_available`. |
 | `submission_expiry` | `[{"when_status": "new", "after_hours": 48, "set_status": "cancelled"}]` | Moves stale submissions on, checked hourly. Each rule's move must be one `status_transitions` allows, or the save is refused. A submission whose target status is full stays where it is and is tried again at the next check. |
 | `session_config` | `{"enabled": true}` | Keeps a visitor's answers between visits (multi-step forms, carts). |
 | `lookup_config` | `{"enabled": true, "verify_field": "email"}` | Lets a visitor look up their own submission by reference number plus that field. Pair it with a `generate_reference` workflow. Needs the submissions edit permission. |
@@ -230,7 +240,10 @@ a ticket at the door. Null turns it off.
   `submission_reference` field. Null is no page.
 - **An action** moves the submission from one of `from` to `to`, by `status_transitions` and the limit. At most 10.
 - **`"who": "holder"` is anyone who has the link**, without signing in, also someone it is forwarded to. `minutes` ends that
-  link some time after it is sent. **`"team"`** opens the panel and works only for people who may edit the submissions.
+  link some time after it is sent. On a form that books a time, `closes_hours_before` (1 to 8,760) closes it that many hours
+  before the booked time, and the page then says to contact the website. On an event registration, `closes_from`:
+  `{"field": "<its entity_reference field>", "date_field": "<the entry's start date field>", "time_field"?, "end_date_field"?}`
+  takes that time from the chosen entry's start, and gives the page its "Add to calendar" link. **`"team"`** opens the panel and works only for people who may edit the submissions.
 - **`"code_on_page": true`** on a `team` action also puts its QR code on the person's own page (so `view` must be set)
   while the action is possible: someone who lost the email but kept the link still has a ticket to show at the door. Only a
   `team` action takes it.
@@ -398,8 +411,10 @@ entry or schedule trigger.
 `{{ … }}` in actions reads:
 
 - **A submission:** each answer by field id (`{{ email }}`), `{{ reference_number }}`, `{{ form.name }}`,
-  `{{ form.handle }}`, and `{{ submission.id }}` / `status` / `created_at`. An `entity_reference` answer reads as its
-  entry: `{{ product.title }}`. `{{ durations.<field> }}` is how many minutes the time in that `time`, `select` or `radio`
+  `{{ form.handle }}`, and `{{ submission.id }}` / `status` / `created_at`. An `entity_reference` answer prints as its
+  entry's title (`{{ product }}`), and `{{ product.title }}` or `{{ product.<field> }}` read its values; the same in
+  `create_entry` and `set_field` text, where a lone `{{ product }}` copies the id, while an `http_request` gets the entry as
+  data, so use `{{ product.title }}` there. `{{ durations.<field> }}` (also `{{ lengths.<field> }}`) is how many minutes the time in that `time`, `select` or `radio`
   field lasts: as the website's hours said when it was chosen, or as a choice such as `09:00-10:30` says, else 60. Use it for
   the end of a calendar event.
 - **An entry trigger:** its field values, `{{ entry.title }}`, `{{ data_list.handle }}`.
@@ -415,6 +430,10 @@ entry or schedule trigger.
 `{{ submission.created_at | in_timezone | date: '%d %b %H:%M' }}`. A `datetime` answer is already the website's local
 time: print it with `date` alone.
 
+What a visitor reads follows one rule, the words of their own submission page and the owner's emails: a day as
+`{{ day | date: '%A %-d %B %Y' }}` (Friday 11 December 2026, in the email's language), a time with `| time_label` (the
+language's own clock), and an amount with `| money_text: <currency>` (`$4,941.00`).
+
 Email subjects and bodies are Liquid with a safe set of tags (`if`, `unless`, `case`, `for`, `assign`, `capture`).
 
 ### Actions
@@ -424,7 +443,7 @@ Settings sit directly on the action. Any action may add `"continue_on_failure": 
 | Action | Settings | Notes |
 |---|---|---|
 | `generate_reference` | `prefix` (required), `pad_length` (default 5) | Gives the submission `BK-00042`. Runs within the submit. |
-| `send_email` | `to` (required; addresses or `{{ field }}`, comma-separated, at most 5: more is refused when the workflow is saved), `reply_to`, `subject`, `body` (required; text or `l10n` map, Liquid), `attachments` ("Files in an email" below) | Newlines in the body become line breaks; a plain-text copy is sent with the HTML. 100 a minute per site. A blank optional recipient skips the step. When the form's CAPTCHA is not running, emails to an address a visitor types (a recipient holding a placeholder) are limited: 5 an hour per visitor, 30 an hour per site, 10 a day per address. A refused one fails the step with the reason (the steps after it still run) and is sent on `retry_workflow_run`; an address written in the step is still sent to. Turn on CAPTCHA for forms whose workflows email the visitor. |
+| `send_email` | `to` (required unless `to_team`; addresses or `{{ field }}`, comma-separated, at most 5: more is refused when the workflow is saved), `to_team` (on a form's workflow, `true` also sends it to the people the form's own new-submission email goes to), `reply_to`, `subject`, `body` (required; text or `l10n` map, Liquid), `attachments` ("Files in an email" below) | Newlines in the body become line breaks; a plain-text copy is sent with the HTML, in the website's branded layout unless `update_email_sender` turned `branded_layout` off. 100 a minute per site. A blank optional recipient skips the step. When the form's CAPTCHA is not running, emails to an address a visitor types (a recipient holding a placeholder) are limited: 5 an hour per visitor, 30 an hour per site, 10 a day per address. A refused one fails the step with the reason (the steps after it still run) and is sent on `retry_workflow_run`; an address written in the step is still sent to. Turn on CAPTCHA for forms whose workflows email the visitor. |
 | `create_entry` | `data_list` (handle, required), `title` (template), `field_mapping` `{"<entry field>": "{{ answer }}"}`, `is_published` (default `true`) | Values a field refuses are left out and logged as warnings. Fires `entry.created`. |
 | `update_entry` | `reference_field` (the form field holding the entry id, or rows holding it), `operations` `[{"field": "stock", "operation": "decrement", "value_field": "qty", "min_value": 0}]` (`increment`, `decrement`, or `set` with `value_field` or `value`), `validate_before_submit` | Stock, seats, counters. `validate_before_submit: true` refuses the submission when the step would fail (sold out). |
 | `set_status` | `status` (required), `conditions` (the field-condition shape, every operator allowed) | Skips when the conditions don't match. Follows `status_transitions` and the form's `capacity`: a move either refuses fails the step with the reason. |

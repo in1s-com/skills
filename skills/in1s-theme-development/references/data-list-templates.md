@@ -62,7 +62,7 @@ see the skill's "Entries inside entries".
 
 ## The `data_list` object
 
-- **Basics:** `id`, `title`, `handle`, `url` (in the visitor's language; blank when the list has no listing page),
+- **Basics:** `id`, `title`, `singular_name` (what one entry is called, "Service"; the title when the list has none), `handle`, `url` (in the visitor's language; blank when the list has no listing page),
   `markdown_url` (the listing page's Markdown copy), `seo_title`, `seo_description`.
 - **Entries and paging:** `entries`, `entries_count` / `total_entries` (after filters), `current_page`, `total_pages`,
   `page_size`.
@@ -150,12 +150,13 @@ reuse it where it exists.
   `capacity_remaining`, `accepts_when_full?`, `overflow?`, `currency` (of a form with an amount of money), `takes_payment?`
   (the form is paid online once sent: leave out a payment choice of your own).
 - **Each field:** `id`, `type`, `label`, `name`, `value`, `error`, `options`, `required?`, `visible?`, `conditions`,
-  `sub_fields`, `limited?`, `scheduled?`, `schedule`, `timezone`, `entries`, `entry_choice?`, `anyone?`, `offers`, `amount?`,
+  `sub_fields`, `limited?`, `scheduled?`, `schedule`, `hours_unchecked?`, `timezone`, `timezone_id`, `timezone_offset`, `entries`, `entry_choice?`, `anyone?`, `offers`, `amount?`,
   `precision`, `computed_value`.
 - **A calculated field** has a `computed_value` only after a refused submit. Print an amount of money (`field.amount?`) as
   `{{ field.computed_value | escape | money_with_currency: form.currency }}`, any other with `round: field.precision`.
 - **After a submit**, `form.submission.links.view` is the sender's own page and `form.submission.links.<key>` each action's
-  link, on a form with `submission_links`. Whoever has one can use it: print it only there.
+  link, on a form with `submission_links`. Whoever has one can use it: print it only there. `form.submission.durations.<field>`
+  is how many minutes the booked time lasts.
 - **Places left and times from a schedule:** see below.
 - **`form.session`** is what a visitor typed. It is hostile: `| escape` text, `| times: 1` numbers, and a link only
   through a `safe-relative-url` snippet. Few themes ship one, so check `snippets/`, and print no visitor-written link
@@ -224,7 +225,11 @@ A `time` field can offer the website's opening hours. It is then `field.schedule
 
 - **`field.options` are the times for the date** (and person or place) the page's fields hold: empty before a date is known,
   so print the plain time input then. `option.value` is `HH:MM`, `option.label` the time in the page's language.
-- **Say `field.timezone` beside them.**
+- **Say `field.timezone` beside them** where it is not the visitor's: `field.timezone_id` (`Europe/Lisbon`) compares with
+  `Intl.DateTimeFormat().resolvedOptions().timeZone` in a script, and `field.timezone_offset` is `GMT+3` now: "Times are in
+  Lisbon (GMT+0)".
+- **`field.hours_unchecked?`** is true while nobody has checked the hours, so no time is offered: say that booking opens
+  soon, with a way to get in touch, instead of the times.
 - **Once a date is chosen, a script asks** `/forms/{handle}/availability?field={field.id}` with
   `values[{field.schedule.date_field}]=YYYY-MM-DD`, `values[{field.schedule.entry_field}]` when there is one, and
   `values[{field.schedule.length_field}]` when there is one: the length then depends on what is chosen there (a service),

@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.21.0"
+  version: "1.22.0"
   homepage: https://in1s.com
 ---
 
@@ -271,6 +271,11 @@ These come from `get_liquid_reference`; read its full list for the rest.
 - **`money` prints the decimals of the website's currency** (`site.currency_decimals`: 2, 0 for JPY, 3 for KWD) and the
   symbol from the theme's settings. `money_with_currency` adds the code (`$19.99 USD`); given one, it prints that currency
   (`{{ 1.25 | money_with_currency: 'KWD' }}` is `1.250 KWD`). `site.currency` is `USD` until the owner chooses one.
+- **What a visitor reads of a booking or an order follows the platform's one rule** (their own submission page and the
+  owner's emails use it): a day as `{{ day | date: '%A %-d %B %Y' }}` (Friday 11 December 2026, in the page's language),
+  a time of day with `| time_label` (the language's own clock: `{{ sent_time | time_label }}`), and an amount with
+  `| money_text: <currency>` (`{{ submission.server_values.amounts.total.decimal | money_text: submission.server_values.amounts.total.currency }}`
+  is `$4,941.00` in English, `4.941,00 €` in German). `money_with_currency` keeps the theme's own symbol and separators.
 - **A form's options can show the places left** (`option.full?`, `option.remaining`): print a number only when it is not
   nil, and never disable the selected option ([references/data-list-templates.md](references/data-list-templates.md),
   "Places left"). A time field can offer the website's opening hours (`field.scheduled?`, "Times from a schedule" there).
@@ -381,6 +386,11 @@ Parents are created first; a `parent` on a flat list, one naming no seed or two,
 `validate_theme`. Link to a nested entry by its key path: `in1s://data-lists/catalogue/tools/drills`. A page (route file)
 can never sit under an entry of a hierarchical list. A list's handle may not be `parent`, `children`, `depth` or
 `ancestors` (every entry answers those names itself): `validate_theme` refuses it.
+
+A seed fills a reference field by naming seeds of the referenced list, by key or title: `"speaker": "maya-lind"` or
+`["maya-lind", "Theo Grant"]`. The lists may come in any order and name each other; the references are written once every
+list is seeded, and a name that matches no seed is left out (`validate_theme` warns). A site seeded earlier gets them on a
+theme update only on entries the owner has not saved since, where the field is still empty.
 
 ## Assets
 

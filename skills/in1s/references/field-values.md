@@ -3,6 +3,9 @@
 What `create_data_list` / `update_data_list` take as `fields`, and what `create_entry` / `update_entry` take as
 `data`. Read the list's fields with `get_data_list` first; `data` is keyed by those field ids.
 
+A list may also have `singularName`, what one entry is called ("Service" for "Services", translatable like the name;
+null when it has none): the theme editor names an entry's template after it, and a theme reads `data_list.singular_name`.
+
 ## Writing an entry
 
 - `data` holds one value per field id. A key that is not a field of the list is refused, and the error names the
