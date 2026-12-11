@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.31.1 — 2026-12-11
+
+- Themes: another day's places without scripts, a reference field's entries with their places, and the next free time from
+  the browser (data list templates).
+
 ## 1.31.0 — 2026-12-11
 
 - Ready-made forms: table reservation and class enrolment, an application with accept and decline links for the team, an

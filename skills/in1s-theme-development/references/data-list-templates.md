@@ -202,6 +202,16 @@ While a form's owner shows its places (`capacity.visitors_see`), each option of 
 - **The shipped themes have all of this** in `snippets/places.liquid`, `snippets/form-choice.liquid`,
   `assets/availability.js` and `assets/availability.css`. In a theme made from one, keep them and the calls in
   `snippets/form-fields.liquid`; `--places-chosen` and `--places-chosen-text` on `.places__days` colour the chosen day.
+- **Without scripts**, a page can read another day's places from its own address: a link that adds
+  `?form_<handle>[<date field>]=YYYY-MM-DD` renders the form with that day chosen and its times and places marked. Only a
+  date is taken from the address, never a visitor's answer. The shipped `snippets/places.liquid` prints such links for the
+  next 14 days inside `<noscript>`.
+- **A reference field's entries** (a timetable's sessions) are listed with their places by the same endpoint when the field
+  is in the limit's split; mark the `<option>` of each entry as for a dropdown.
+- **The next free time** for a page that names no day (a card on the home page): `GET /forms/{handle}/availability?next=1`
+  answers `{"next": {"date", "value", "label", "entry"?}}` or `"next": null`. Ask it from the browser so the page stays
+  cacheable, keep the owner's own words in the HTML, and show the time only when one comes back (Haven's
+  `assets/next-free.js`).
 
 ### Times from a schedule
 
