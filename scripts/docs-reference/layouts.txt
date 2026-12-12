@@ -1,0 +1,425 @@
+# *
+inline templates/route.{path, with "/" as "-"}.json
+inline /<list segment>/<parent>/<entry>
+p Every entry answers "parent": null
+p "parent" is null for a top-level page
+p An entry of a hierarchical list also answers "addresses"
+p "addresses" is the page's address in each language
+p An entry with no address in a language is UNREACHABLE
+p A page with no address in a language is UNREACHABLE
+p "unreachableReason" says why
+p The reasons: "parent_trashed"
+p The reasons and their fixes: "parent_trashed"
+- "parent_trashed", a
+- "parent_missing", its
+- "parent_has_no_page", the
+- "too_deep"
+- "address_taken", the
+p Its address then comes back by itself
+p A parent is refused, on "parent"
+- when the list is not hierarchical (
+- when it is not a live entry of the same list
+- when it is in the trash, when
+- when it is the entry itself or
+- and when the chain would be
+p No page can sit under an entry of a hierarchical list: create
+p The answer gives long values
+p Refused while another person has it open
+p On an update the whole
+
+# update_entry
+p In a structure, the rows you send
+p In a hierarchical list, a new "parent" MOVES
+p A slug another entry under the same parent already has is saved
+
+# create_entry
+p In a list whose entries sit under other entries
+p A slug another entry under the same parent already has is saved
+
+# list_entries
+p Filter by status, or search
+p Long values (rich text
+p An entry a workflow wrote
+p In a hierarchical list, "parent" reads
+p "notBeneath" leaves out
+
+# get_entry
+- its title, values ("data"
+- references, publishing state
+- "editingBy": the person
+- "pagesBeneathCount": how many
+- and in a hierarchical list "entriesBeneathCount"
+p An entry a workflow wrote
+
+# list_routes
+p With status "trash"
+p "search" with a full URL
+p "notBeneath" leaves out
+
+# get_route
+- its path (the internal
+- title, URL slugs per
+- publishAt, templateVariant
+- "editingBy": the person
+- and "pagesBeneathCount": how
+
+# create_route
+p Leave "path" out
+p The answer's "addresses" gives
+p The answer's "renamed" gives
+p It is a draft (a 404
+p See a draft with
+p Its template file, templates/
+
+# update_route
+p A new "parent" MOVES
+p Changing "path" renames
+p The rename happens
+
+# create_route.slugs update_route.slugs
+p Capital letters are saved
+p On create_route a language
+p A slug another page under
+p The answer's "renamed" gives
+
+# create_route.parent update_route.parent
+- {"type": "page", "id"
+- {"type": "entry", "id"
+- or null for a top-level page
+p A page's address in each
+p At most 4 pages
+
+# create_data_list.fields update_data_list.fields
+p Each is {"id"
+- "id" is the key
+- "type" is one of
+p Only text, textarea
+- "select", "radio", "checkbox_group" need
+- "range" needs
+- "reference" needs
+- "structure" needs
+p Read a list with get_data_list
+
+# create_data_list.hierarchical update_data_list.hierarchical
+p In a hierarchical list no page
+p Changing it changes no
+
+# create_form.fields update_form.fields
+p Each is {"id"
+- "id" is the key
+- "owner_label" is the team's
+p A select or radio may say
+code {"through"
+p "type" is one of
+- "select", "radio", "checkbox_group" need
+- "calculated" needs
+- "repeater" needs
+- "submission_reference" needs
+- "entity_reference" takes
+p One "time" field can offer
+keys {"handle": a schedule's handle
+p "handle" or "entry_field" is needed
+p Make the date and the time
+p For one booking a time
+inline {"limit": 1, "per_fields": [the date, the time and the entry field], "visitors_see": "availability"}
+p An amount of money is worked out
+p Only an amount can read a price
+p What it reads must be
+- a "number" with a "min"
+- a "select" or "radio" whose
+- an "entity_reference" with
+- or another calculated field
+p A number that lowers the price
+p "conditions" shows the field
+code {"match": "all"
+p operators: equals
+p greater_than, less_than and between order
+p Read a form with get_form
+
+# create_form.example_hours
+p true makes the preset's example hours
+
+# create_form.statuses update_form.statuses
+p "timeout": {"minutes": 1
+p Refused: a move
+p Removing or renaming a key
+
+# update_form.status_changes
+code [{"op": "upsert", "status": {...}
+p An upsert replaces
+p The status key itself
+p The changes apply together
+
+# create_form.capacity update_form.capacity
+keys {"limit": a whole
+p when_full "status" keeps
+p overflow_status must be
+p When a place frees
+p visitors_see publishes
+- "nothing" (the default)
+- "availability" shows anyone
+- "number" shows anyone
+p Split by date, time
+p Whether the pages show
+p While CAPTCHA does not
+
+# create_form.payment update_form.payment
+keys {"connection_id"
+p A new order waits
+p A paid order moves
+p paid_status must differ
+p The currency is checked
+p A form on a "test"
+p null stops taking
+p No tool connects
+
+# create_form.submission_links update_form.submission_links
+keys {"view": {"fields"
+code [{"key": lowercase
+p An action moves the submission
+- "holder" is for ANYONE
++ "minutes" ends that link
++ on a form that books a time
++ on an event registration
+code {"field": "<its entity_reference field>"
+- "team" opens the panel
++ with "code_on_page": true
+p Nothing is sent by itself
+inline <img src="{{ submission.links.<key> | qr_image_url }}">
+p Keep a "key" once
+p null turns it off
+p No tool reads a
+
+# create_popup.triggers update_popup.triggers
+keys {"delay_seconds"
+p with no timer, scroll
+inline data-in1s-popup="<id>"
+
+# create_workflow.trigger update_workflow.trigger
+- a form's {"event"
+code {"event": "form.submitted"
++ form.submitted with conditions.status runs only
++ form.capacity_available runs on people
++ form.waitlist_available when
+- a data list's {"event"
+code {"event": "entry.created"
+- or a schedule {"event"
+code {"event": "schedule.tick"
+p generate_reference, set_status
+
+# create_workflow.actions update_workflow.actions
+code {"type": "generate_reference"
+p "send_email" is
+code {"to", "to_team"?
+- "to" is up to 5
+- on a form's workflow "to_team"
+- "subject" and "body" are Liquid
+p A reference answer
+p Print a day as
+inline | time_label
+inline | money_text
+p "attachments" is up to
+code [{"type": "calendar"
+p In a calendar (.ics)
+inline SUMMARY:{{ name | calendar_text }}
+p In a csv file
+p A file that fills in
+p "delay" is {"amount"
+p "http_request" is
+code {"method": "GET"
+p put each value in the body
+
+# get_submission
+- its status, when that
+- when someone waiting was
+- its reference number, read
+- what its amounts of money
+- and what the visitor submitted
+p Where an answer names
+p Type "unreadable" is
+p An uploaded file is
+p On a form that takes payments
+- "state" (creating
+- "mode" (test or live)
+- the amount, its refunds
+- and "attentions" the owner
+p Reading does not mark
+
+# list_submissions
+p Filter by status, read
+p On a booking form
+- "today" (Today: booked
+- "upcoming" (Upcoming
+- or "all" (All, by
+p On a form that takes payment
+p What each visitor
+p A visitor's half-filled
+p Listing marks nothing
+
+# bulk_set_submission_status
+p Each submission moves only
+p The answer counts
+p Each change sets off
+p A move out of a status
+p Moving it back does
+
+# upsert_section
+p Name the container
+p "section" ({type
+p A setting set to ""
+p "position" moves
+p "remove" true takes
+p Pass base_version as
+p Every rule of update_sections
+p A link (url) setting
+p Afterwards, get a preview link
+
+# update_sections
+- "templates" (by template
+- "layout" (the layout's
+- and "groups" (by group
+p Give whole containers
+p A setting set to ""
+p Pass base_versions as
+p "normalized" lists
+p This tool changes existing
+p Afterwards, get a preview link
+
+# render_page
+- by "path" ("/"
+- by "route_id" (that
+- by "entry_id" (that
+- or by "template" as
+p A page or entry named by
+p Answers "status" (200
+- "status" (200
+- "errors" (sections
+- "title", "description", "language", "sections"
+- "text" (the visible
+- "images" ("src"
+- "links" ("text"
+- and "truncated" (which
+p "title", "description", "text", "images" and "links" are
+p A site behind a password
+p Changes nothing.
+
+# import_data
+- resource "redirects"
+- format "csv"
+- match_key (the column
+- and mode "create"
+p Nothing is written yet
+p A website works on one
+
+# get_site_health
+- "active" (a check
+- "latest" (the last
+- "visible" (the counts
+- and "hidden" (issues
+- and "issues", a page
+p Filter by "severity"
+p An entry's label and
+p Fix an issue with
+p An "unreachable_page" issue
+
+# get_site_analytics
+- "summary" (visitors
+- and "previous_summary" for
+- "period.partial" is true
+- "series" and "previous_series"
+- "visitors_now" (the
+- and "top" (pages
+p "period" is today
+p "top" comes under
+p Changes nothing.
+
+# get_theme_catalog
+p kind "sections" (default)
+- its "type", "name"
+- "settings" (each with
+- its own "blocks"
+- "presets" (a section
+- "limit" (how many
+- "max_blocks"
+- "acceptsThemeBlocks" (true
+- and "templates" and "groups"
+p kind "blocks": the
+p "limits": at most
+
+# check_slug
+- a route ("route"
+- a data list ("data-list"
+- or an entry ("data-list-entry"
+p Answers "available" (true
+- "available" (true
+- and "locales": per
+p A language given as null
+p Use suggest_slug for
+
+# create_upload
+p purpose: "media" (an
+- "media" (an
+- "font" (woff2
+- "theme_asset" (an
+- or "theme_import" (a
+p Give the file's name
+p Then send the file's
+inline curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @file "<upload_url>"
+p The PUT answers
+
+# get_draft_status
+p Each file: "path"
+- "path", "change" (added
+- "versionId"
+- "author" (who
+- "source" (where
+- and "changedUnderneath" (the
+p "publishable" is false
+
+# list_domains
+- its platform subdomain
+- and its custom domains
+p Each: "domain"
+- "domain", "sslStatus"
+- "sslProblem" and
+- "proxied", "wwwProblem"
+- "oldAddress" and
+- "planPaused" (the
+- and, for a custom domain
+
+# get_template
+p Answers "template" (its
+- "template" (its
+- "layout" (the
+- "groups" (section
+- "sectionsSchemas" (the
+- "blocksSchemas" (the
+- and "versions": pass
+p The schemas are needed
+p Pass include_layout
+
+# list_placeholders
+p Answers "theme" (each
+- "theme" (each
+- "entries" (a page
+- and "bounds" (the
+p Replace a theme
+
+# get_liquid_reference
+- "tags" (tag names)
+- "filters" (each
+- "objects" (the
+- "properties" (for
+- and "rules" (the
+p Anything outside these
+p Call validate_theme
+
+# create_website
+- "name" is the website's
+- "language" its first
+- "contact_email" the
+p Optional: "subdomain"
+- "subdomain" (letters
+- "theme_id" and "style"
+- "timezone" (default
+p Answers the new website's

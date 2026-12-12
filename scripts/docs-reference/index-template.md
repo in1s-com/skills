@@ -32,7 +32,7 @@ How to set each one up, and how to stop it: [AI tools](/docs/ai-tools).
 ### The `website` argument
 
 On a signed-in connection, every tool's arguments start with `website`, an integer: the id of one of the websites
-`list_websites` answers. It is required, and it is not repeated in each tool's table. A call that names a website the
+`list_websites` answers. It is required, and it is not repeated in each tool's list. A call that names a website the
 connection does not reach, or names none, is answered with a tool error listing the ids it may use, and nothing runs:
 
 > Name the website to work on as "website": the id of one of the websites you may work on, from list_websites. They
@@ -89,8 +89,8 @@ only to a connection that has it.
 
 ### How to read a tool entry
 
-Each tool has its name, what it does in the server's own words, the permission it needs, its marks, and a table of its
-arguments.
+Each tool has its name, what it does in the server's own words, the permission it needs, its marks, and its arguments.
+A tool named in a text links to its own entry.
 
 - **Permission**: what your access must allow on the website, in the role editor's words: a resource and an action,
   for example **Themes · Code**. "A or B" means either one is enough. A tool your access does not allow is not offered
@@ -106,9 +106,11 @@ arguments.
     tools can reach outside too (a newsletter sync, a DNS check); their descriptions say so.
   - **Needs May publish theme changes**: see **Publishing** below.
   - **Account tool**: see above.
-- **Arguments**: each argument's name, type, whether it is required, and what it takes, with its limits in
-  *italics*. A nested field is written `parent.child`, and a field of each item in a list `parent[].child`. A long
-  explanation follows the table.
+- **Arguments**: each argument's name, its type and limits, and **required** when a call must have it; what it takes is
+  below. A nested field is written `parent.child`, and a field of each item in a list `parent[].child`. A type of *text
+  per language* is translatable text: see **Values that need care** below.
+- **Shapes** show what an object holds, not JSON to copy: `"name"?` may be left out, `a | b` is one or the other, and
+  `<status key>` stands for a value of yours.
 
 ## Permissions
 
