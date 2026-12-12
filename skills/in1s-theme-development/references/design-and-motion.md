@@ -38,9 +38,9 @@ What each kind usually needs:
 | Blog, media | Reading comfort (60–75 characters a line), categories, related posts |
 | Government, public | Task-first navigation, plain language, documents, maximum accessibility |
 
-If the site needs something the platform cannot do (online payment, member login), say so and offer the honest nearest
-option: a form, an enquiry, a link to an outside service. Never fake it. Bookings, event registrations, waiting lists and
-tickets it can do: use a ready-made form (the in1s skill's forms and workflows reference).
+If the site needs something the platform cannot do (member login), say so and offer the honest nearest
+option: a form, an enquiry, a link to an outside service. Never fake it. Bookings, event registrations, waiting lists,
+tickets and card payments to the owner's own Stripe account it can do: use a ready-made form (the in1s skill's forms and workflows reference).
 
 ## 2. What modern sites share
 

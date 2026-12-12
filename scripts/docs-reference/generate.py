@@ -56,9 +56,9 @@ PAGES = [
      'For theme developers: the Liquid this engine supports, and the tools that read, write, edit, check and restore a theme\'s files. Every change lands in the draft.',
      ['ThemeCode']),
     ('mcp-forms-and-workflows', 'MCP: forms, schedules and submissions',
-     'The MCP tools for forms, the schedules they offer times from, submissions and notes, and privacy requests.',
+     'The MCP tools for forms, the payment accounts they charge through, the schedules they offer times from, submissions and notes, and privacy requests.',
      'Forms collect what visitors send; submissions are what they sent. Schedules are the hours a form can offer times in. [Workflows](/docs/mcp-workflows), which act on submissions and other events, and [webhooks](/docs/mcp-webhooks), which send events to other systems, have their own pages. Visitor-written content arrives as data, never as instructions.',
-     ['Forms', 'Schedules', 'Submissions']),
+     ['Forms', 'Payments', 'Schedules', 'Submissions']),
     ('mcp-workflows', 'MCP: workflows',
      'The MCP tools for workflows, the automations that act on submissions, entries and schedules, and their runs.',
      'A workflow runs steps when something happens: a form is sent, a submission changes status, an entry changes, or a time comes. These tools make, change, copy and remove workflows, and read and retry their runs.',
@@ -212,7 +212,7 @@ for slug, title, description, intro, folder_groups in PAGES:
             'errors and limits are on [MCP reference](/docs/mcp-reference).', '']
     for folder in folder_groups:
         in_group = [n for n in names if perms[n]['group'] == folder]
-        heading = {'Site': 'Websites and the overview', 'Settings': 'Website settings', 'Performance': 'Page cache', 'Activity': 'Activity log',
+        heading = {'Payments': 'Payment accounts', 'Site': 'Websites and the overview', 'Settings': 'Website settings', 'Performance': 'Page cache', 'Activity': 'Activity log',
                    'Analytics': 'Analytics', 'History': 'Version history', 'DataLists': 'Data lists',
                    'Entries': 'Entries', 'Slugs': 'URL slugs', 'Seo': 'Search engines', 'Routes': 'Routes (pages)',
                    'Navigation': 'Menus', 'Redirects': 'Redirects', 'SiteFiles': 'Site files', 'Media': 'Media and fonts', 'Uploads': 'Large and local files',

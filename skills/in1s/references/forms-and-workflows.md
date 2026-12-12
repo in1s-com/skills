@@ -31,6 +31,8 @@ nothing. Their texts come in eight languages (ar, bn, en, es, fr, hi, pt, ru); t
   `needs.list.price` (an order's total) also takes `price_field`, the id of that list's number field that holds the price.
 - **A preset with an amount** (an order's total) is in the website's currency; on a website without one, send `currency`
   (ISO 4217) too.
+- **A preset that takes payment** (`paid-booking`, `paid-tickets`, `paid-order`, `donation`) takes `connection`, the id of a
+  ready account from `list_connections`. See "Taking payment".
 - `notice` in the answer says what was left out for the token's role: tell the person.
 
 ## The form
@@ -228,6 +230,32 @@ The server works an amount out when the form is sent, so a visitor cannot change
 - **Without such a workflow nobody is told, and nobody is let in by itself.** Let someone in with `set_submission_status`.
 - **To offer the place to one person at a time**, start that workflow with a `set_status` to a status that takes a place
   and has a `timeout` back to `overflow_status`. An offer that lapses goes to the next in turn.
+
+### Taking payment
+
+```json
+{"connection_id": 12, "amount_field": "total", "paid_status": "paid"}
+```
+
+`payment` on `create_form` / `update_form` charges the visitor when they send the form. The money goes to the website
+owner's own Stripe account.
+
+- **The person connects Stripe, not you**: the website's owner, in the panel, Settings, Connections. Then read
+  `list_connections` and use an account whose `state` is `ready`. Never invent an id.
+- **Say plainly which kind it is.** A `test` account takes orders that nobody pays for real; any plan may use one. Real
+  payments need a live account and a paid plan. Ask the person before you turn payments on.
+- **`amount_field`** is an amount of money (above), worked out by the server. Its currency is checked on the account before
+  the save.
+- **The order waits in `default_status`** while the visitor pays on Stripe's page. That status needs a `timeout` of 30 to
+  1435 minutes: how long the place is held, and where an unpaid order goes. `paid_status` is another status, and
+  `status_transitions` must allow both moves. With a limit, both statuses count toward it.
+- **Only the payment moves an order to `paid_status`**, or a person in the panel: no workflow, callback or tool can. Put the
+  confirmation email, the invite and the ticket on that status change, not on `form.submitted`.
+- **Read `get_submission`'s `payment.state`** before you say an order is paid, never its status alone.
+  `list_submissions` with `needs_attention: true` lists the orders a person must look at.
+- **No tool pays, refunds, confirms an order or connects an account.** The owner refunds on the order's page in the panel. A
+  status never moves money: cancelling a paid order does not refund it.
+- `"payment": null` stops taking payments.
 
 ### Links to one submission
 

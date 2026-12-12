@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.32.0 — 2026-12-12
+
+- Payments: a form charges the visitor through the website owner's own Stripe account (`payment`), `list_connections`, and
+  the paid ready-made forms `paid-booking`, `paid-tickets`, `paid-order` and `donation` (forms and workflows, tool map).
+- Card payments are no longer named as something the platform cannot do (design and motion).
+
 ## 1.31.1 — 2026-12-11
 
 - Themes: another day's places without scripts, a reference field's entries with their places, and the next free time from
