@@ -155,6 +155,7 @@ keys {"limit": a whole
 p when_full "status" keeps
 p overflow_status must be
 p When a place frees
+p To offer each freed place
 p visitors_see publishes
 - "nothing" (the default)
 - "availability" shows anyone

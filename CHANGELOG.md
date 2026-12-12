@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.33.0 — 2026-12-12
+
+- Waiting lists: `capacity.offer` keeps a freed place for one person at a time, on free and paid forms; `{{ status_ends_at }}`
+  and a `delay` with `while_status` for the email and its reminder (forms and workflows).
+- Connecting: a website the person makes later joins a connected app by itself (connect).
+- Themes: `/forms/{handle}/amounts` answers `waits` for someone who would join a paid form's waiting list (data list
+  templates).
+
 ## 1.32.1 — 2026-12-12
 
 - Themes: a form's total before it is sent (`/forms/{handle}/amounts`), and the sentence before a payment (data list

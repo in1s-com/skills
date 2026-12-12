@@ -156,7 +156,9 @@ reuse it where it exists.
   `{{ '/forms/' | append: form.handle | append: '/amounts' | route_url }}`. It answers
   `{"amounts": {"<field id>": {"decimal", "currency", "text", "shown"}}}`, null while an answer is missing, and stores nothing.
   Print `text`, and post `shown` as `_amounts[<field id>]`, so a price that rose meanwhile is told. `snippets/form-fields.liquid`
-  of every shipped theme does it. Where `form.takes_payment?`, say before the button that the visitor pays on the next page.
+  of every shipped theme does it. Where `form.takes_payment?`, say before the button that the visitor pays on the next page. When the
+  answer has `"waits": true`, they would join the waiting list and pay nothing now: say that in its place
+  (`'forms.payment.waiting' | t`).
 - **A calculated field** has a `computed_value` only after a refused submit. Print an amount of money (`field.amount?`) as
   `{{ field.computed_value | escape | money_with_currency: form.currency }}`, any other with `round: field.precision`.
 - **After a submit**, `form.submission.links.view` is the sender's own page and `form.submission.links.<key>` each action's

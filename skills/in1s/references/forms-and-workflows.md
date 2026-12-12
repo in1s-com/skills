@@ -228,8 +228,16 @@ The server works an amount out when the form is sent, so a visitor cannot change
   told least often first, then longest ago, then longest waiting. Nobody is told twice in 24 hours or more than 5 times in
   all. Raising the limit tells nobody.
 - **Without such a workflow nobody is told, and nobody is let in by itself.** Let someone in with `set_submission_status`.
-- **To offer the place to one person at a time**, start that workflow with a `set_status` to a status that takes a place
-  and has a `timeout` back to `overflow_status`. An offer that lapses goes to the next in turn.
+- **To offer each place to one person at a time and keep it for them**, add
+  `"offer": {"status": "offered", "soon_hours": 48, "soon_minutes": 120, "stop_hours": 3}`. The next in turn is moved to
+  `offered`, a status in `count_statuses` with a `timeout` (how long the place is kept, and where they go after). They take it
+  by paying (`{{ submission.links.pay }}`) or by a holder's action in `submission_links`, and decline by another; a place not
+  taken goes to the next. The last three keys are optional: less time close to the start, and no offer by itself in the last
+  hours. `form.capacity_available` workflows do not run on such a form.
+- **Write to them** with a `form.status_changed` workflow on `offered`: `{{ status_ends_at }}` is when the offer ends. Remind
+  them with a `delay` that has `"while_status": true`, then a second `send_email`: it is skipped once they have answered.
+- **A workflow on the paid status with `conditions.from`** naming the usual waiting status does not run for an offered place:
+  leave `from` out, or add one from `offered`.
 
 ### Taking payment
 
@@ -492,7 +500,7 @@ Settings sit directly on the action. Any action may add `"continue_on_failure": 
 | `set_status` | `status` (required), `conditions` (the field-condition shape, every operator allowed) | Skips when the conditions don't match. Follows `status_transitions` and the form's `capacity`: a move either refuses fails the step with the reason. |
 | `set_field` | `field` (not calculated), `value` (literal or template) | Runs within the submit. A value that needs a place the form's `capacity` does not have left fails the step and is not written. |
 | `find_submission` | `form_handle`, `filters` `{"status": "paid", "data.email": "{{ email }}"}`, `order`, `direction`, `output_as` | Makes `{{ found.<output_as>.<field> }}` available to later steps. |
-| `delay` | `amount`, `unit` (`minutes`, `hours`, `days`) | 1 minute to 30 days. The steps after it run later. |
+| `delay` | `amount`, `unit` (`minutes`, `hours`, `days`), `while_status` | 1 minute to 30 days. The steps after it run later; with `while_status: true` only if the submission is still at the status the workflow ran for. |
 | `http_request` | `method`, `url` (starts with a literal `https://` or `http://` host; values may fill the path and query), `headers` (up to 20), `body` (JSON text for POST/PUT/PATCH, values inside quotes), `sign` | 10-second timeout, no redirects, up to 3 attempts, 120 a minute per site. Private addresses are refused. `sign: true` adds an HMAC signature with the workflow's secret (`rotate_workflow_signing_secret`). Sends data outside: ask first. |
 
 ### Files in an email

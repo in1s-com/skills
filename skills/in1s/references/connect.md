@@ -8,7 +8,7 @@ There are two ways to authorise it.
 | | Sign in (OAuth) | Site token |
 |---|---|---|
 | Clients | Claude Code, claude.ai, Claude Desktop, ChatGPT | Cursor, VS Code, Codex, any other MCP client |
-| Websites | Every website the person ticks on the Allow page | One website per token |
+| Websites | Every website the person ticks on the Allow page, and those they make later unless **Add new websites automatically** is off | One website per token |
 | Made in | The client's connect flow | in1s panel → **AI tools** → **Coding tools** |
 | Removed in | in1s panel → **AI tools** → **Apps** → Disconnect | Same page → **Your tokens** → Revoke |
 | Expiry | Renewed by the client | 30 days, 90 days, 1 year or never |
