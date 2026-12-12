@@ -152,6 +152,11 @@ reuse it where it exists.
 - **Each field:** `id`, `type`, `label`, `name`, `value`, `error`, `options`, `required?`, `visible?`, `conditions`,
   `sub_fields`, `limited?`, `scheduled?`, `schedule`, `hours_unchecked?`, `timezone`, `timezone_id`, `timezone_offset`, `entries`, `entry_choice?`, `anyone?`, `offers`, `amount?`,
   `precision`, `computed_value`.
+- **The total before the form is sent:** post the form's answers (`form_<handle>[...]`) to
+  `{{ '/forms/' | append: form.handle | append: '/amounts' | route_url }}`. It answers
+  `{"amounts": {"<field id>": {"decimal", "currency", "text", "shown"}}}`, null while an answer is missing, and stores nothing.
+  Print `text`, and post `shown` as `_amounts[<field id>]`, so a price that rose meanwhile is told. `snippets/form-fields.liquid`
+  of every shipped theme does it. Where `form.takes_payment?`, say before the button that the visitor pays on the next page.
 - **A calculated field** has a `computed_value` only after a refused submit. Print an amount of money (`field.amount?`) as
   `{{ field.computed_value | escape | money_with_currency: form.currency }}`, any other with `round: field.precision`.
 - **After a submit**, `form.submission.links.view` is the sender's own page and `form.submission.links.<key>` each action's

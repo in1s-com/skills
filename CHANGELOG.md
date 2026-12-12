@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.32.1 — 2026-12-12
+
+- Themes: a form's total before it is sent (`/forms/{handle}/amounts`), and the sentence before a payment (data list
+  templates).
+
 ## 1.32.0 — 2026-12-12
 
 - Payments: a form charges the visitor through the website owner's own Stripe account (`payment`), `list_connections`, and
