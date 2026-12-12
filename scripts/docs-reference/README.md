@@ -26,6 +26,15 @@ missing or listed twice, or when the instructions do not hold seven rules. It wr
 `pages.json` into the working folder. `index-template.md` is the hand-written index; its `{{…}}` placeholders are
 filled from the inputs.
 
+## Layout
+
+A tool's description is one long line, written for an assistant. `layout.py` sets it for a person: paragraphs, lists,
+`code`, code blocks and links between tools, **never another word** (it compares the words and fails when one differs).
+A long text with an object or an enumeration in it needs rules in `layouts.txt`, which say where each paragraph, list
+item and code block starts; `layout.py`'s docstring has the format. The generator fails when a rule's phrase is no
+longer in the server's text: update the rule to the new wording. Look at a new or changed page in a browser before
+publishing it: nothing should read as a wall of text.
+
 ## Review, then publish
 
 1. Have the pages reviewed against the code before publishing: every claim of the index, every row of the Errors and
@@ -34,4 +43,4 @@ filled from the inputs.
    existing page (ids 718 to 727, `mcp-reference` first, 1501, `mcp-webhooks`, and 1503, `mcp-workflows`), `create_entry` only for a new page, and keep the sidebar menu
    `docs-sidebar` (under **AI tools and your data**, after **AI tools**) in step. Use a temporary Content token without
    publishing rights, and revoke it afterwards.
-3. Check every page live: 200, each tool heading once across the pages, tables rendered, nothing eaten as HTML.
+3. Check every page live: 200, each tool heading once across the pages, argument lists and tables rendered, nothing eaten as HTML.

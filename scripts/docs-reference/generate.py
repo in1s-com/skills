@@ -9,6 +9,8 @@ import json
 import os
 import sys
 
+from layout import load_layouts, render
+
 sys.stdout.reconfigure(encoding='utf-8')
 SCRATCH = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -17,6 +19,7 @@ tools = json.load(open(os.path.join(SCRATCH, 'live-tools.json'), encoding='utf-8
 prompts = json.load(open(os.path.join(SCRATCH, 'live-prompts.json'), encoding='utf-8'))['prompts']
 perms = {p['name']: p for p in json.load(open(os.path.join(SCRATCH, 'perms.json'), encoding='utf-8'))}
 live = {t['name']: t for t in tools}
+layouts = load_layouts()
 assert sorted(live) == sorted(perms), 'the live list and the code disagree'
 
 RESOURCE_LABELS = {
@@ -81,6 +84,8 @@ placed = [g for page in PAGES for g in page[4]]
 groups = sorted({p['group'] for p in perms.values()})
 assert sorted(placed) == groups, f'groups not placed: {set(groups) - set(placed)}; placed twice or unknown: {set(placed) - set(groups)}'
 
+page_of = {name: page[0] for page in PAGES for name in perms if perms[name]['group'] in page[4]}
+
 
 def esc(text) -> str:
     """Text safe in Markdown: `<` and `>` (placeholders such as <subdomain>) would be read as HTML tags."""
@@ -103,22 +108,44 @@ def type_of(schema: dict) -> str:
     return kind or 'any'
 
 
-def limits(schema: dict) -> str:
-    parts = []
-    if 'enum' in schema:
-        parts.append('one of ' + ', '.join(f'`{v}`' for v in schema['enum'] if v is not None))
+def limits(schema: dict) -> list[str]:
+    """The argument's bounds, each a short note beside its type."""
+    notes = []
     for key, label in (('minimum', 'min'), ('maximum', 'max'), ('minLength', 'min length'), ('maxLength', 'max length'),
                        ('minItems', 'at least'), ('maxItems', 'at most')):
         if key in schema:
-            unit = ' items' if key in ('minItems', 'maxItems') else ''
-            parts.append(f'{label} {schema[key]}{unit}')
+            unit = (' item' if schema[key] == 1 else ' items') if key in ('minItems', 'maxItems') else ''
+            notes.append(f'{label} {schema[key]}{unit}')
     if 'default' in schema:
-        parts.append(f'default `{json.dumps(schema["default"])}`')
+        notes.append(f'default `{json.dumps(schema["default"])}`')
     if 'format' in schema:
-        parts.append(f'format {schema["format"]}')
+        notes.append(f'format {schema["format"]}')
     if 'pattern' in schema:
-        parts.append(f'pattern `{schema["pattern"]}`')
-    return '; '.join(parts)
+        notes.append(f'pattern `{schema["pattern"]}`')
+    return notes
+
+
+def choices(schema: dict) -> str:
+    """The values an argument takes, or an empty text."""
+    for label, source in (('One of', schema), ('Each one of', schema.get('items') or {})):
+        values = [f'`{v}`' for v in source.get('enum', []) if v is not None]
+        if values:
+            return f'{label} {", ".join(values)}.'
+    return ''
+
+
+def anchor(tool: str) -> str:
+    """The id the docs site gives a tool's heading."""
+    return '#' + tool.replace('_', '')
+
+
+def links_of(tool: str):
+    """Answers the address of another tool named in one of `tool`'s texts, or None for any other word."""
+    def link(name: str) -> str | None:
+        if name not in live or name == tool:
+            return None
+        return anchor(name) if page_of[name] == page_of[tool] else f'/docs/{page_of[name]}{anchor(name)}'
+    return link
 
 
 def rows(properties: dict, required: list, prefix: str = '', depth: int = 0):
@@ -168,38 +195,48 @@ def tool_section(name: str) -> str:
         flags.append('Idempotent')
     if ann.get('openWorldHint'):
         flags.append('Reaches outside in1s')
-    out = [f'### `{name}`', '']
-    out += [esc(t.get('description', '').strip()), '']
+    out = [f'### `{name}`', '', *render(t.get('description', ''), name, layouts, links_of(name)), '']
     if name == 'get_site_overview':
         out += ['On a signed-in connection, call `list_websites` first: this tool then describes the website you name.', '']
-    out += [f'- **Permission:** {permission_text(p)}']
+    out += [f'**Permission:** {permission_text(p)}', '']
     if flags:
-        out += ['- ' + ' · '.join(flags)]
-    out.append('')
+        out += [f'**Marks:** {" · ".join(flags)}', '']
     schema = t.get('inputSchema') or {}
     found = list(rows(schema.get('properties') or {}, schema.get('required') or []))
-    notes = []
-    if found:
-        out += ['| Argument | Type | Required | Description |', '|---|---|---|---|']
-        for path, s, req in found:
-            desc = cell(s.get('description', ''))
-            if len(desc) > LONG_CELL:
-                notes.append(f'- **`{cell(path)}`**: {desc}')
-                desc = 'See below the table.'
-            extra = limits(s)
-            if extra:
-                desc = f'{desc} *({cell(extra)})*' if desc else f'*{cell(extra)}*'
-            out.append(f'| `{cell(path)}` | {cell(type_of(s))} | {"Yes" if req else "No"} | {desc} |')
-    else:
-        out += ['No arguments' + ('.' if p['account'] else ', other than `website` on a connection.')]
-    if notes:
-        out += [''] + notes
-    out.append('')
+    for path, s, required in found:
+        out += argument(name, path, s, required)
+    if not found:
+        out += ['No arguments' + ('.' if p['account'] else ', other than `website` on a connection.'), '']
     return '\n'.join(out)
 
 
-# A description longer than this is printed under the table, so the table stays readable.
-LONG_CELL = 320
+# What every per-language argument ends with. The index says it once ("Values that need care"), so the argument's
+# type links there instead.
+PER_LANGUAGE = ('Per language: {"l10n": true, "<locale>": "<text>"}. On an update only the languages you give change: '
+                'the others are kept, and a language given as null is removed.')
+PER_LANGUAGE_TYPE = '[text per language](/docs/mcp-reference#values-that-need-care)'
+
+# An explanation longer than this is printed once on a page: another tool with the same argument links to the first.
+REPEATED_TEXT = 320
+printed = {}
+
+
+def argument(tool: str, path: str, schema: dict, required: bool) -> list[str]:
+    """One argument as a description list's term (name, type, bounds, required) and its explanation."""
+    text, kind = schema.get('description', '').strip(), type_of(schema)
+    if text.endswith(PER_LANGUAGE):
+        text, kind = text.removesuffix(PER_LANGUAGE).strip(), PER_LANGUAGE_TYPE
+    term = ' '.join([f'`{path}`', *(f'*{note}*' for note in [kind, *limits(schema)]), *(['**required**'] if required else [])])
+
+    first = printed.setdefault((page_of[tool], path, text), tool)
+    if first != tool and len(text) > REPEATED_TEXT:
+        return [term, '', f': The same as `{path}` of [`{first}`]({anchor(first)}).', '']
+    body = render(text, f'{tool}.{path}', layouts, links_of(tool)) if text else []
+    if choices(schema):
+        body += ['', choices(schema)] if body else [choices(schema)]
+    head, *rest = body or ['Its fields follow.' if schema.get('properties') else 'No description.']
+    # The blank line keeps the explanation's paragraphs apart: without it the list is tight, and they run together.
+    return [term, '', f': {head}', *(f'  {line}' if line else '' for line in rest), '']
 
 
 pages = []
