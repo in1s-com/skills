@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.34.0 — 2026-12-13
+
+- Themes: one source for a fact the site states in several places (a contact email or phone, an address, the brand
+  name), printed wherever it shows and never typed again into a text; a Theme settings value a section prints is marked
+  by its id, and the editor opens it in Theme settings (theme development).
+- Themes: each script sets its own elements up again on `in1s:section:load`; another script's handler does not, so a
+  part of an edited section stayed hidden (theme development).
+
 ## 1.33.0 — 2026-12-12
 
 - Waiting lists: `capacity.offer` keeps a freed place for one person at a time, on free and paid forms; `{{ status_ends_at }}`

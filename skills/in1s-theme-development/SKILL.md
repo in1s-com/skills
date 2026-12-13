@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.23.0"
+  version: "1.24.0"
   homepage: https://in1s.com
 ---
 
@@ -185,7 +185,15 @@ Why each part is there:
 - `{{ section.in1s_attributes }}` on the **first** element and `{{ block.in1s_attributes }}` on each block's root let
   the editor select them. Without them you get `missing_root_attributes`.
 - `data-setting-id` / `data-setting-type` on the element that prints exactly one setting makes it editable in place
-  (`missing_setting_marker`). Text goes through `| escape`; richtext prints raw.
+  (`missing_setting_marker`). Text goes through `| escape`; richtext prints raw. A Theme settings value a section prints
+  is marked the same way, by its id (`<strong data-setting-id="contact_phone" data-setting-type="text">{{ settings.contact_phone | escape }}</strong>`):
+  clicking it opens that field in Theme settings.
+- **One source for a site-wide fact.** A contact email or phone, an address, opening hours, the brand name or a price
+  that shows in more than one place comes from ONE place: the website profile (`site.profile.*`, marked with
+  `{{ site.in1s_attributes }}`) when the site's type holds it, else one theme setting. Print it everywhere it shows, and
+  never type it again into a section's text, a template setting, a rich text body or a translation: that copy does not
+  change when the owner changes the source, and the editor cannot say where it is edited. Write the words around it as
+  the text ("Write to us or call") and print the value beside it.
 - Every schema `name` and `label` is a `t:` key. Visitor-facing words come through `| t`. Both need their keys
   (next section).
 - `presets` puts the section in the editor's **Add section** list.
@@ -291,6 +299,11 @@ These come from `get_liquid_reference`; read its full list for the rest.
   `in1s:section:unload`. Never hide content until a script reveals it unless that handler exists, or the section turns
   blank in the editor (`section_load_unhandled`). Most themes already have one setup helper in their main script that
   handles both events (search `assets/` for `in1s:section:load`). Register with it rather than adding listeners.
+  Each script answers for its own setups: another script's handler cannot run again what this one did once at load, so
+  a reveal set up only at load leaves that part of an edited section hidden. A script with no helper registers each
+  setup once (`const onEach = (selector, setup) => { setups.push([selector, setup]); document.querySelectorAll(selector).forEach(setup); }`)
+  and runs the list on `event.target` in its own `in1s:section:load` listener. Look a replaceable element (a sticky
+  header, a bar) up again when it is used rather than keeping it in a variable.
 - **Text a script writes** cannot go through `| t` at that moment. Render the translated words into the markup
   (`data-*` attributes or hidden elements) and let the script pick them. Format numbers and dates with `Intl` in the
   page's `lang`.
