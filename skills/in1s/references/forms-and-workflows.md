@@ -248,7 +248,7 @@ The server works an amount out when the form is sent, so a visitor cannot change
 `payment` on `create_form` / `update_form` charges the visitor when they send the form. The money goes to the website
 owner's own Stripe account.
 
-- **The person connects Stripe, not you**: the website's owner, in the panel, Settings, Connections. Then read
+- **The person connects Stripe, not you**: the website's owner, in the panel, Settings, Payments. Then read
   `list_connections` and use an account whose `state` is `ready`. Never invent an id.
 - **Say plainly which kind it is.** A `test` account takes orders that nobody pays for real; any plan may use one. Real
   payments need a live account and a paid plan. Ask the person before you turn payments on.
