@@ -64,7 +64,7 @@ A `select` or `radio` may say that each option has a number on the entry a refer
 value as `handleize` makes it, with `-` as `_` (a ticket type VIP is the event's `price_vip`). A theme reads the numbers; add
 each such number field to the list with `update_data_list` when you add an option.
 
-Reserved ids: `form_type`, `utf8`, `_honeypot`, `_agent`, `_captcha_token`, `_token`, `_method`. Limits: 200 fields, 300
+Reserved ids: `form_type`, `utf8`, `_honeypot`, `_agent`, `_captcha_token`, `_token`, `_method`, `_amounts`. Limits: 200 fields, 300
 options per field, 50 repeater sub-fields. Any text answer is at most 65,535 characters, and a submission at most
 1 MB.
 

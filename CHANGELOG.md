@@ -11,6 +11,7 @@
   `/llms.txt`, and an MCP server can be added to the manifest (site operations).
 - Themes: `{% form %}` prints the agent attributes itself; a label for every control, no control name twice in a form,
   and a reCAPTCHA v3 hook that answers the agent's call (theme development).
+- The reserved form field ids name `_amounts` too (the totals a form shows before it is sent).
 
 ## 1.34.0 — 2026-12-13
 
