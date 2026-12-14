@@ -64,7 +64,7 @@ A `select` or `radio` may say that each option has a number on the entry a refer
 value as `handleize` makes it, with `-` as `_` (a ticket type VIP is the event's `price_vip`). A theme reads the numbers; add
 each such number field to the list with `update_data_list` when you add an option.
 
-Reserved ids: `form_type`, `utf8`, `_honeypot`, `_captcha_token`, `_token`, `_method`. Limits: 200 fields, 300
+Reserved ids: `form_type`, `utf8`, `_honeypot`, `_agent`, `_captcha_token`, `_token`, `_method`. Limits: 200 fields, 300
 options per field, 50 repeater sub-fields. Any text answer is at most 65,535 characters, and a submission at most
 1 MB.
 
@@ -423,6 +423,31 @@ GET /forms/booking/availability?field=date&from=2026-12-01&days=31
   and `accepts_when_full` (the form keeps a waiting list).
 - A submit the limit refuses answers 422 with `reason`: `full`, or `too_few_left` when fewer places are left than it asks
   for. One kept on the waiting list succeeds with `"overflow": true`.
+
+### AI agents in the visitor's browser
+
+An AI agent that runs in the visitor's browser (WebMCP) can fill a form on the page for them. Two switches per form,
+on `create_form` and `update_form`, and the website's own "Tools for AI agents" setting (`update_settings` `agentTools`,
+on by default) must be on as well:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `agent_fillable` | `true` | Agents may fill the form for the visitor. The visitor still presses Send. |
+| `agent_autosubmit` | `false` | Agents may also send it without the visitor pressing Send. |
+
+`agent_autosubmit` has an effect only on a form with no payment, no file field (also inside a repeater) and no CAPTCHA
+the visitor must see: reCAPTCHA v3 is invisible and allowed, any other provider is not. `get_form` answers
+`agent_may_submit` (whether an agent may send it, as far as the form goes) and `agent_submit_blocked_by`, what keeps an
+agent from sending it whatever the switches say: `payment`, `file_field`, `captcha`, or null when nothing does. Turn it
+on only where sending without a last look is harmless, such as a newsletter sign-up or a question, and ask the person
+first.
+
+An agent sends a form only through the page's own form, as a visitor would: CAPTCHA, the hidden spam trap, the rate
+limits, the places left and every check the form makes apply unchanged. There is no other way in for an agent.
+
+A submission an agent sent carries `via_agent: true` in `get_submission` and `list_submissions`, and a robot mark in
+the panel. It is what the visitor's browser reported, not proof: a visitor can set it, so it grants nothing and is
+no reason to trust or distrust the answers.
 
 ## Workflows
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.35.0 — 2026-12-14
+
+- Tools for AI agents: a website offers its forms and three tools (search, read a page, the site's details) to AI agents
+  in the visitor's browser, on by default (`update_settings` `agentTools`); off or password-locked, none of it is offered
+  (site operations, tool map).
+- Forms: `agent_fillable` and `agent_autosubmit` per form, `agent_may_submit` and `agent_submit_blocked_by` in `get_form`,
+  and `via_agent` on a submission an agent sent, a hint and not proof (forms and workflows, tool map).
+- Site files: every website starts with `/.well-known/ard.json` and `/.well-known/agent-skills/SKILL.md`, editable like
+  `/llms.txt`, and an MCP server can be added to the manifest (site operations).
+- Themes: `{% form %}` prints the agent attributes itself; a label for every control, no control name twice in a form,
+  and a reCAPTCHA v3 hook that answers the agent's call (theme development).
+
 ## 1.34.0 — 2026-12-13
 
 - Themes: one source for a fact the site states in several places (a contact email or phone, an address, the brand

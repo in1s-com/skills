@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.24.0"
+  version: "1.25.0"
   homepage: https://in1s.com
 ---
 
@@ -318,6 +318,30 @@ These come from `get_liquid_reference`; read its full list for the rest.
   `{% schema %}`, styles, scripts or `content_for_layout` in the template file (refused when written; a snippet it
   renders is not checked, so keep those snippets Markdown too); `{% render %}` works. Each
   `route`, `data_list` and `entry` has a `markdown_url` (nil when the owner turned Pages for AI agents off).
+- **Forms are offered to AI agents in the visitor's browser** (WebMCP) by `{% form %}` itself: it prints the tool
+  attributes, so a theme writes none. Give every control a `<label>` (the browser describes a field by its label, not
+  by `aria-label`), and never use one control name twice in a form (the browser drops both). A reCAPTCHA v3 submit
+  hook must answer the agent's call, or it fails on a form that was sent:
+
+  ```js
+  form.addEventListener('submit', function (e) {
+    if (tokenInput.value) { return; }
+    e.preventDefault();
+    var reply = null;
+    if (e.agentInvoked && typeof e.respondWith === 'function') {
+      e.respondWith(new Promise(function (resolve, reject) { reply = { resolve: resolve, reject: reject }; }));
+    }
+    grecaptcha.ready(function () {
+      grecaptcha.execute(siteKey, { action: 'submit' }).then(function (token) {
+        tokenInput.value = token;
+        form.requestSubmit();
+        if (reply) { reply.resolve(); }
+      }, function () {
+        if (reply) { reply.reject(new Error('The CAPTCHA check failed.')); }
+      });
+    });
+  });
+  ```
 
 ## Languages and right-to-left
 

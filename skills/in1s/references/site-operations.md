@@ -150,7 +150,7 @@ campaign names in it are visitor data.
 one, or to write over the file the theme provides at that path, read it with `get_site_file` and send its version as
 `base_version`. in1s generates `/sitemap.xml` from the published pages and entries; hide a page from it with `update_seo` `noindex` or `set_routes_search_visibility`.
 
-Every website starts with three of its own files, each editable or deletable like any other:
+Every website starts with five of its own files, each editable or deletable like any other:
 
 - `robots.txt.liquid`: every crawler allowed, the sitemap named, and `Content-Signal: search=yes, ai-input=yes,
   ai-train=no` (search and AI answers may use the pages, model training may not). Change the line to change that.
@@ -160,6 +160,10 @@ Every website starts with three of its own files, each editable or deletable lik
 - `llms-full.txt.liquid` (`/llms-full.txt`): each entry's own text (its text, long text and rich text fields), 20 of
   every list a page (`?page=2` …). A list has no private field: keep text a visitor must not read out of a list's
   text fields, or edit this file.
+- `.well-known/ard.json.liquid` (`/.well-known/ard.json`): the site's ARD manifest, which tells AI agents what the site
+  offers. It starts with one entry, the site's skill below, named after its domain and site name.
+- `.well-known/agent-skills/SKILL.md.liquid` (`/.well-known/agent-skills/SKILL.md`): an Agent Skill for the site itself:
+  how to read it (`/llms.txt`, the Markdown copies), its pages, its search and its forms.
 
 While the site is locked with a password, both llms files list nothing (the owner, past the password, sees them). A
 rendered site file is stored until the site changes and rendered at most 60 times a minute per visitor.
@@ -171,3 +175,30 @@ A `.liquid` site file can loop `{% for page in pages %}` (the published pages no
 Markdown at its address plus `.md` (`/about.md`, `/index.md` for the home page, `/fr/about.md`), for AI agents. Off,
 those addresses answer the 404 page and the llms files link the pages themselves. Search engines index the normal
 page: the copy names it as canonical.
+
+**Tools for AI agents** (`update_settings` `agentTools: {enabled}`, on by default): the site offers its forms and three
+site-wide tools to AI agents that run in the visitor's browser (WebMCP): search the site, read a page (its Markdown
+copy, only while Pages for AI agents is on) and the site's details (name, description, languages, contact). Each form
+has its own switches (`agent_fillable`, `agent_autosubmit`: see forms and workflows). Off, or while the site is locked
+with a password, pages carry no agent attributes, the browser tools are not loaded, `/.well-known/ard.json` and
+`/.well-known/agent-skills/SKILL.md` answer the 404 page, and no submission is marked as sent by an agent.
+
+The two `.well-known` files are Liquid site files like `/llms.txt`: read them with `get_site_file`, change them with
+`put_site_file` (send the version as `base_version`), and they count against the site-file limits. Keep `ard.json`
+valid JSON and print every value through `| json`. A site with more to offer adds entries; for example, a site with
+its own MCP server adds an entry for the server's card (a JSON file describing the server, which can itself be a site
+file) next to the skill. Each entry has a unique `identifier` under the site's domain, a `type`, a `url`, and
+two to five `representativeQueries`:
+
+```json
+{
+  "identifier": "urn:air:example.com:mcp:main",
+  "displayName": "Example MCP server",
+  "type": "application/mcp-server-card+json",
+  "url": "https://example.com/.well-known/mcp/server-card.json",
+  "description": "Manage your Example account from an AI agent.",
+  "representativeQueries": ["Connect to Example", "Manage my Example account"]
+}
+```
+
+Delete the files to stop offering them; the setting still covers the forms and the browser tools.
