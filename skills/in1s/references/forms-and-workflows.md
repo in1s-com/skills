@@ -347,9 +347,9 @@ Then name it on one top-level `time` field of the form:
 
 ### Bookings as long as what is chosen
 
-A haircut takes 30 minutes and colouring 90, done by whoever is free. **Only where `create_form`'s `fields` description
-names `"by": "span"`**: the platform opens it for all websites at once, and until then a save is refused with "cannot be set
-yet".
+A haircut takes 30 minutes and colouring 90, done by whoever is free. Open on in1s.com for every website since 18 December
+2026; a server where `create_form`'s `fields` description does not name `"by": "span"` has it closed, and refuses it with
+"cannot be set yet".
 
 ```json
 {"id": "time", "type": "time", "label": {"l10n": true, "en": "Time"}, "required": true,
