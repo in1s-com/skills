@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.36.0 — 2026-12-22
+
+- New websites: `create_website` takes `start_empty`, a bare theme with an empty home page and no sample content, for a
+  person who brings their own theme; the default is unchanged (in1s, tool map).
+- Themes: `delete_theme` deletes a theme that is not live, for good (tool map, theme development).
+- Menus: `create_menu` takes a `handle` in words, so a theme setting that names the menu works on another website;
+  `update_menu` warns about a link whose list gives it no page (tool map, recipes).
+- Preview links: a browser that opened one stays on the draft for the whole site until the link ends; check the live
+  site in a private window (in1s, theme development).
+- Media: which upload tool a theme's own image takes; `favicon.ico` as a site file (tool map, site operations).
+
 ## 1.35.0 — 2026-12-14
 
 - Tools for AI agents: a website offers its forms and three tools (search, read a page, the site's details) to AI agents

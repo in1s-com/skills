@@ -422,5 +422,7 @@ p Call validate_theme
 p Optional: "subdomain"
 - "subdomain" (letters
 - "theme_id" and "style"
-- "timezone" (default
+- "start_empty", "timezone"
+p A gallery theme brings
+p When the person has
 p Answers the new website's

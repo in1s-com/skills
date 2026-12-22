@@ -4,7 +4,7 @@ description: Use when changing how an in1s website looks or is built - adding, m
 license: MIT
 metadata:
   author: in1s
-  version: "1.25.0"
+  version: "1.26.0"
   homepage: https://in1s.com
 ---
 
@@ -53,7 +53,8 @@ explicit go-ahead, and agree on one of these:
 - Build it in place on the live theme instead, as draft edits, so visitors keep the published version until
   `publish_draft`.
 - Switch while the site is in maintenance mode (`update_settings` `maintenanceMode`), then switch back
-  (`list_installed_themes` → `set_active_theme`).
+  (`list_installed_themes` → `set_active_theme`). `delete_theme` removes one that is not live, for good, when the
+  person asks.
 
 ## The loop
 
@@ -72,7 +73,8 @@ explicit go-ahead, and agree on one of these:
 5. **Show**: `create_preview_link` and give the person the link. The token keeps its five newest preview links and
    older ones stop, so show the newest. The link lets anyone who has it see the draft until it expires: give it to
    the person in your reply and nowhere else (never in a file, commit, issue, log or message to anyone else), and
-   `revoke_preview_link` it once they have looked.
+   `revoke_preview_link` it once they have looked. A browser that opened it stays on the draft until the link ends:
+   check the live site in a private window.
 6. **Publish** only when the person asks, and only with `may_publish`. Tell them whose changes are in the draft first.
 
 Settings in `upsert_section` are **replaced, not merged**: send every setting and block you keep, exactly as

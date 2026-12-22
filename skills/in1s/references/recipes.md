@@ -12,7 +12,8 @@ step that writes is marked **live** or **draft**.
    `references/design-and-motion.md`) and wait for an OK.
 2. **The website itself**, when it does not exist yet: `create_website` (a signed-in connection with the person's whole
    role) with the name, first language, the contact email the person gives you, and the subdomain and theme you agreed
-   (`list_theme_gallery` on any website you hold names the themes). It counts toward their plan, and the subdomain is
+   (`list_theme_gallery` on any website you hold names the themes; `start_empty` when they bring their own theme or
+   want one from scratch, so no sample content comes with it). It counts toward their plan, and the subdomain is
    permanent, so confirm both first. Use the `id` it answers as `website` from then on. Otherwise the person creates
    it in the panel and ticks it for your connection. **live**
 3. **Settings**: languages (`update_settings` `locale`), the site name, SEO defaults. **live**
@@ -23,7 +24,8 @@ step that writes is marked **live** or **draft**.
    slugs, and add `create_redirect` for every old address that changes. **live**
 7. **Pages**: `create_route` (unpublished while the theme is not ready), then their sections. **live / draft**
 8. **Menus**: `create_menu` / `update_menu` with page, list and entry links (not typed paths), only to published
-   targets. **live**
+   targets, and to a list only when it has a listing page. Give a new menu a `handle` in words when a theme setting
+   names it. **live**
 9. **Theme**: theme settings, then one section at a time; every link an `in1s://` reference; every visible word
    editable in a setting or a translation key in **every** language. **draft**
 10. **Check** each page in each language with `render_page`, look at the preview in a browser (desktop, phone,

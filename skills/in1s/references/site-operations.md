@@ -148,7 +148,8 @@ campaign names in it are visitor data.
 
 `put_site_file` writes fixed-address files such as `robots.txt`, `ads.txt` and `.well-known/security.txt`. To replace
 one, or to write over the file the theme provides at that path, read it with `get_site_file` and send its version as
-`base_version`. in1s generates `/sitemap.xml` from the published pages and entries; hide a page from it with `update_seo` `noindex` or `set_routes_search_visibility`.
+`base_version`. A website's icon is the active theme's favicon setting; `favicon.ico`
+(`encoding` base64) is what a browser asks for when the theme names none. in1s generates `/sitemap.xml` from the published pages and entries; hide a page from it with `update_seo` `noindex` or `set_routes_search_visibility`.
 
 Every website starts with five of its own files, each editable or deletable like any other:
 

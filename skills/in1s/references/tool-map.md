@@ -13,7 +13,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 | Tool | What it does |
 |---|---|
 | `list_websites` | Signed-in connections only. The websites you may work on: id, url, role, `permissions`, `may_publish`, `unavailable`. Call first. |
-| `create_website` | Signed-in connections with "Everything your role allows" only. A new website on the person's own account (name, first language, contact email; optional subdomain, theme from `list_theme_gallery`, `timezone`: give the person's, and ask when you do not know it, because bookings, invites and hours are read in it and the default is UTC), added to the connection with the same access. Counts toward the plan's websites; the subdomain is permanent. Ask first. **live** |
+| `create_website` | Signed-in connections with "Everything your role allows" only. A new website on the person's own account (name, first language, contact email; optional subdomain, theme from `list_theme_gallery`, or `start_empty` for a bare theme with no sample content, `timezone`: give the person's, and ask when you do not know it, because bookings, invites and hours are read in it and the default is UTC), added to the connection with the same access. Counts toward the plan's websites; the subdomain is permanent. Ask first. **live** |
 | `get_site_overview` | One website at a glance: languages, active theme, template names, data lists, forms, your permissions. |
 | `get_settings` / `update_settings` | Store details, languages, site SEO, maintenance mode (a key you leave out keeps its stored value: a message alone keeps the site locked), profile (only the fields you give change; leave `type` out to keep it), CAPTCHA, embedding, HSTS, Pages for AI agents (`agentPages`: each page's Markdown copy at `.md`), Tools for AI agents (`agentTools: {enabled}`: the forms and site-wide tools offered to AI agents in the visitor's browser, on by default), sending visitors to the main address (`mainAddressRedirect`, on by default). One section per call. **live** |
 | `list_activity` | Who changed what, newest first. |
@@ -45,11 +45,11 @@ may publish · **irreversible** = cannot be undone from in1s.
 | `create_page_preview_link` | Time-limited link to a page as saved, published or draft. With `draft: true` it also shows the theme draft on that page (one such link per session; it counts as one of the token's preview links). |
 | `suggest_slug` / `check_slug` | Free URL slugs in every language / is this slug free. For a page, pass its `parent`: a slug is unique among one parent's pages. For an entry of a hierarchical list (`type: "data-list-entry"`), pass `parent` too: its slug is unique among its siblings only. A `parent` the save would refuse (an entry of a hierarchical list under a page, the record's own branch, past four levels) is refused here with the save's own message, on `parent`. |
 | `update_seo` | Search title, description, share image, noindex of an entry, list or page. **live** |
-| `list_menus` / `create_menu` / `update_menu` | Menus; `update_menu` with `links` replaces every link. **live** |
+| `list_menus` / `create_menu` / `update_menu` | Menus; `create_menu` takes an optional `handle` in words (a theme setting that names it then works on another website; fixed once created, the menu's id when left out). `update_menu` with `links` replaces every link and answers `warnings`, among them a link whose list gives it no page, which opens nothing. **live** |
 | `delete_menu` | No trash. **irreversible** |
 | `list_redirects` / `create_redirect` / `update_redirect` | Manual redirects. **live**. `list_redirects` takes `language` (those that fire in it) and `kind` (`permanent`, `temporary`, `attention`); each item's `attention` says why it needs fixing (`loop`, `never_runs`, `broken_target`, `chain`, `removed_language`), from the latest `get_site_health` check |
 | `delete_redirect` | No trash. **irreversible** |
-| `list_site_files` / `get_site_file` / `put_site_file` | Fixed-address files: robots.txt, ads.txt, .well-known/*. Needs `base_version` to replace. **live** |
+| `list_site_files` / `get_site_file` / `put_site_file` | Fixed-address files: robots.txt, ads.txt, favicon.ico, .well-known/*. Needs `base_version` to replace. **live** |
 | `trash_site_file` / `restore_site_file` | Trash and restore one of your site files. |
 
 ## Media and fonts
@@ -57,7 +57,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 | Tool | What it does |
 |---|---|
 | `list_media` / `get_media` | The library. Fields and theme settings take a file's **uuid**, not its url. |
-| `upload_media_from_url` / `upload_media` | Add an image or video (≤ 10 MB; URL preferred over base64). The stored type and extension follow the file's bytes, not its name. **live** |
+| `upload_media_from_url` / `upload_media` | Add an image or video (≤ 10 MB; URL preferred over base64). The stored type and extension follow the file's bytes, not its name. For an image the theme's own code uses, `upload_theme_asset_from_url` / `upload_theme_asset`. **live** |
 | `create_upload` | A one-time link to `PUT` one file over 10 MB (a video up to 100 MB, a theme ZIP up to 50 MB) or one with no public address: media, a font, a theme asset (**draft**) or a new theme (not made live). |
 | `update_media` | Alt text per language (≤ 125 chars), name, focal point. |
 | `replace_media` | New bytes, same uuid: changes it everywhere at once. |
@@ -111,7 +111,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 |---|---|
 | `get_draft_status` | What the shared draft holds, who wrote each file, `changedUnderneath`, `may_publish`. |
 | `render_page` | A page as the DRAFT theme renders it: sections, text, images, links, errors. By `path` (an address; another language's with its prefix) an unpublished page answers 404; by `route_id` (at its address in the default language) or `entry_id` it renders. Text only: no layout, CSS or motion. Needs theme edit or code. |
-| `create_preview_link` | 24-hour read-only link to the draft. Show it to the person. The token keeps its five newest preview links; older ones stop. |
+| `create_preview_link` | 24-hour read-only link to the draft. Show it to the person. A browser that opened it stays on the draft until the link ends: check the live site in a private window. The token keeps its five newest preview links; older ones stop. |
 | `list_preview_links` / `revoke_preview_link` | Open preview links, including ones shared with clients. |
 | `publish_draft` | Make the whole shared draft live. **live, gated** |
 | `discard_draft` | Drop every unpublished change, collaborators' too. **gated** |
@@ -124,6 +124,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 |---|---|
 | `list_installed_themes` / `list_theme_gallery` | The site's themes / the gallery. |
 | `install_theme` / `duplicate_theme` / `create_blank_theme` / `import_theme` | Add a theme without making it live. |
+| `delete_theme` | Delete a theme that is not live, for good (no trash; the live theme is refused). The website's content stays. `export_theme` first if the person may want it back, and only when they asked. |
 | `rename_theme` / `export_theme` | Rename / ZIP download link. |
 | `set_active_theme` | Switch the live theme, no draft and no preview. **live, gated** |
 | `get_theme_update` / `apply_theme_update` | Check / apply the shipped update; edited files are kept. Apply is **live, gated**. |

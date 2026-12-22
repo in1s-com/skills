@@ -4,7 +4,7 @@ description: Use when the user wants to build, edit, run or connect a website on
 license: MIT
 metadata:
   author: in1s
-  version: "1.23.0"
+  version: "1.24.0"
   homepage: https://in1s.com
 ---
 
@@ -78,7 +78,8 @@ person which permission to grant. Don't look for a way around it.
 After a theme change: `render_page` to check it yourself, then `create_preview_link` and **show the link**. That link
 lets anyone who has it see the draft until it expires: give it to the person in your reply and nowhere else (never in
 a file, commit, issue, log or message to anyone else), and `revoke_preview_link` it once they have looked. Publish,
-discard or restore only when the person asks for that, and only when `may_publish` is true. The draft is shared with
+discard or restore only when the person asks for that, and only when `may_publish` is true. A browser that opened the
+link stays on the draft for the whole site until the link ends, so check the live site in a private window. The draft is shared with
 collaborators and other AI tools, so run `get_draft_status` first and tell the person whose changes the publish
 includes.
 
@@ -135,7 +136,10 @@ conversation before calling any of them, even when the request implies it:
 
 - **Permanent deletes**: `delete_trashed_*`, `delete_menu`, `delete_redirect`, `delete_webhook`, `delete_workflow`,
   `delete_font`. Prefer the trash tools, which `restore_*` can undo.
-- **The person's account**: `create_website` (counts toward their plan; the subdomain cannot change later).
+- **The person's account**: `create_website` (counts toward their plan; the subdomain cannot change later). A gallery
+  theme brings sample lists, forms, menus and pages that stay when the theme is changed; with the person's own theme,
+  pass `start_empty`.
+- **A theme**: `delete_theme` has no trash.
 - **Live with no preview**: `publish_draft`, `restore_snapshot`, `discard_draft`, `discard_draft_file` (on someone
   else's change), `set_active_theme`, `apply_theme_update`, `add_domain`, `remove_domain`, `remove_sending_domain`.
 - **Locks visitors out or is hard to reverse**: `update_settings` with `maintenanceMode` (password-locks the site) or
