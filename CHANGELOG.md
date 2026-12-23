@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.39.0 — 2026-12-23
+
+- Themes: the theme tools take a `theme_id`, so a copy or a new theme can be edited, checked, pictured, shown through a
+  preview link and published while visitors keep the live one (theme development, tool map).
+- See what changed: `compare_draft` shows the draft's changed lines, file by file (theme development, tool map).
+- Switching: `set_active_theme` shows a theme's published files and answers `draft_changes` (theme development, tool map).
+
 ## 1.38.0 — 2026-12-23
 
 - See the page: `screenshot_page` takes the desktop and the phone in one call with `device` `both`; for several pages, start

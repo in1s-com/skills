@@ -110,14 +110,16 @@ can answer 429 without using the link up, so retry the same link after a pause.
 
 | Tool | What it does |
 |---|---|
-| `get_draft_status` | What the shared draft holds, who wrote each file, `changedUnderneath`, `may_publish`. |
+| `theme_id` | An optional argument of the tools that read, write, check, picture, preview, publish or discard a theme: the theme to work on, from `list_installed_themes`. Left out, it is the live theme. A tool that cannot use it refuses it. |
+| `get_draft_status` | What the shared draft holds, of which theme (`theme`, `is_live`), who wrote each file, `changedUnderneath`, `may_publish`. |
+| `compare_draft` | What the draft changes, with each file's changed lines; `paths` for only some. Read it before you publish or to tell the person what changed. |
 | `render_page` | A page as the DRAFT theme renders it: sections, text, images, links, errors. By `path` (an address; another language's with its prefix) an unpublished page answers 404; by `route_id` (at its address in the default language) or `entry_id` it renders. Text only: no layout, CSS or motion. Compare each link's words with its address. Needs theme edit or code. |
 | `screenshot_page` | A picture of a page, named as in `render_page`. Two calls: the first answers a `capture_id`; about 10 seconds later, call with only that id for the picture. `view` `draft` (default) or `live`, `device` `desktop`, `phone` or `both` (one call, one id), `full_page` for the whole page in up to 5 pictures, or 3 of each device. Several pages: start them all, then collect. At most 5 new ones a minute; `both` counts as 2. A still picture: no motion, hover or menus. |
 | `create_preview_link` | 24-hour read-only link to the draft. Show it to the person. A browser that opened it stays on the draft until the link ends: check the live site in a private window. The token keeps its five newest preview links; older ones stop. |
 | `list_preview_links` / `revoke_preview_link` | Open preview links, including ones shared with clients. |
-| `publish_draft` | Make the whole shared draft live. **live, gated** |
+| `publish_draft` | Make the whole shared draft live. With the `theme_id` of a theme that is not live, visitors see it only after `set_active_theme`. **live, gated** |
 | `discard_draft` | Drop every unpublished change, collaborators' too. **gated** |
-| `create_snapshot` / `list_snapshots` / `compare_snapshots` / `rename_snapshot` | Restore points of the live theme. |
+| `create_snapshot` / `list_snapshots` / `compare_snapshots` / `rename_snapshot` | Restore points of a theme. |
 | `restore_snapshot` | Make a snapshot live; clears the draft. **live, gated** |
 
 ## Themes
@@ -128,7 +130,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | `install_theme` / `duplicate_theme` / `create_blank_theme` / `import_theme` | Add a theme without making it live. |
 | `delete_theme` | Delete a theme that is not live, for good (no trash; the live theme is refused). The website's content stays. `export_theme` first if the person may want it back, and only when they asked. |
 | `rename_theme` / `export_theme` | Rename / ZIP download link. |
-| `set_active_theme` | Switch the live theme, no draft and no preview. **live, gated** |
+| `set_active_theme` | Switch the live theme at once, to its PUBLISHED files: `publish_draft` with its `theme_id` first. `draft_changes` says what its draft still holds. **live, gated** |
 | `get_theme_update` / `apply_theme_update` | Check / apply the shipped update; edited files are kept. Apply is **live, gated**. |
 
 ## Forms, submissions and automation

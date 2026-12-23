@@ -41,20 +41,26 @@ A theme often already has a pricing, FAQ, testimonial or gallery section under a
 write a duplicate. Build a new section out of the theme's snippets, CSS classes and color schemes, so it matches the
 rest of the site.
 
-Every theme tool works on the **active** theme. An installed theme that is not live cannot be read, edited, rendered or
-previewed through the MCP; `set_active_theme` must make it live first.
+A theme tool works on the **live** theme's draft unless you name another with `theme_id` (from `list_installed_themes`).
 
-### Building another theme
+### Working on a theme that is not live
 
-`duplicate_theme` (a copy of what visitors see) or `create_blank_theme` adds a theme without making it live. To build
-it, it has to become the active theme, which shows it to visitors at once. Before doing that, get the person's
-explicit go-ahead, and agree on one of these:
+For a redesign, or anything the person wants to see whole before visitors do:
 
-- Build it in place on the live theme instead, as draft edits, so visitors keep the published version until
-  `publish_draft`.
-- Switch while the site is in maintenance mode (`update_settings` `maintenanceMode`), then switch back
-  (`list_installed_themes` → `set_active_theme`). `delete_theme` removes one that is not live, for good, when the
-  person asks.
+1. `duplicate_theme` (a copy of what visitors see) or `create_blank_theme`. Neither makes the theme live. Keep its
+   `theme_id`.
+2. Pass that `theme_id` on **every** theme call: reads, writes, `validate_theme`, `render_page`, `screenshot_page`,
+   `get_draft_status`, `create_upload` for a theme asset. Without it the call works on the live theme's draft. A
+   `versionId` belongs to one theme, so read from the theme you write to.
+3. `compare_draft` to check what changed, then `create_preview_link` with the `theme_id`: the person browses the whole
+   site in the new theme while visitors keep the live one. A form sent in the preview is a real submission.
+4. When the person agrees: `publish_draft` with the `theme_id`, which visitors do not see yet, then `set_active_theme`.
+   A switch shows the theme's PUBLISHED files, never its draft; `draft_changes` in the answer should be 0.
+
+The website's content, menus, forms, site files and settings are shared by all its themes: changing those is live at once.
+`create_template` and the page tools' own templates write the live theme only; in another theme, write
+`templates/route.{path}.json` with `write_theme_file`. `delete_theme` removes a theme that is not live, for good, when the
+person asks. A small change needs no copy: edit the live theme's draft.
 
 ## The loop
 
@@ -70,7 +76,7 @@ explicit go-ahead, and agree on one of these:
    language: `errors`, the section order, the text, the links (an Arabic page's links should be Arabic URLs).
 4. **Look**: `render_page` is text only. It cannot show layout, CSS, overflow, contrast or motion. Take pictures with
    `screenshot_page`. See "Look at the page" below.
-5. **Show**: `create_preview_link` and give the person the link. The token keeps its five newest preview links and
+5. **Show**: `compare_draft` for the exact changes, then `create_preview_link` and give the person the link. The token keeps its five newest preview links and
    older ones stop, so show the newest. The link lets anyone who has it see the draft until it expires: give it to
    the person in your reply and nowhere else (never in a file, commit, issue, log or message to anyone else), and
    `revoke_preview_link` it once they have looked. A browser that opened it stays on the draft until the link ends:
