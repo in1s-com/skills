@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.40.0 — 2026-12-23
+
+- Copy a website: `duplicate_website` copies one the person owns into a new website (in1s, tool map, recipes).
+- Submissions: `update_submission` corrects a submission's answers and answers the old ones (tool map, recipes).
+- Themes: `reset_theme` puts a theme back to the gallery's original (tool map, in1s, theme development).
+
 ## 1.39.0 — 2026-12-23
 
 - Themes: the theme tools take a `theme_id`, so a copy or a new theme can be edited, checked, pictured, shown through a

@@ -437,3 +437,35 @@ p Optional: "subdomain"
 p A gallery theme brings
 p When the person has
 p Answers the new website's
+
+# duplicate_website
+p Ask the person first
+- "website" is the one
+- "name" the copy's
+- and "subdomain" its
+p Copied: settings
+p Not copied: theme
+p Answers the copy's
+- "copying" (it runs
+- "ready", or
+- "stopped" (the owner
+
+# update_submission
+p Change a visitor's
+p The visitor is not told
+p The form's rules
+p A repeater is replaced
+p Answers the submission
+p An old value may
+p Calculated fields and
+
+# reset_theme
+p Only do this when
+p "style" starts it
+p Answers the theme
+- the theme ("theme")
+- its style ("style")
+- the draft files it
+- and "restore_with"
+p Pass that to
+p A blank or imported

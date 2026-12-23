@@ -475,3 +475,5 @@ Reference it with `{{ 'hero.webp' | asset_url }}`. CSS and JS are text files: us
 - **Undo one file**: `list_file_versions`, then `restore_theme_file`. `discard_draft_file` drops the draft's change of
   that file whoever made it, and needs may-publish.
 - **Undo a whole publish**: `list_snapshots`, then `restore_snapshot`, only when the person asks.
+- **Start again from the original**: `reset_theme`, only when the person asks; it drops every edit and the draft. To try it
+  safely, `duplicate_theme` and reset the copy with its `theme_id`.

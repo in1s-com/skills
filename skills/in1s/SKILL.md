@@ -43,7 +43,7 @@ names.
    argument. The token is bound to one website.
    **A website that does not exist yet**: a signed-in connection with "Everything your role allows" has
    `create_website`, which makes one on the person's account and adds it to the connection. Ask first: it counts toward
-   their plan, and its subdomain is permanent. Otherwise the person creates it in the panel.
+   their plan, and its subdomain is permanent. `duplicate_website` copies one the person owns. Otherwise the person creates it in the panel.
 2. `get_site_overview`: languages, active theme, template names, data lists, forms, your permissions and
    `may_publish`.
 3. Read the record before you change it. Most writes need what the read returned: a `base_version`, the full set of
@@ -73,7 +73,7 @@ person which permission to grant. Don't look for a way around it.
 | Entries, data lists, routes, menus, redirects, media, SEO, forms, workflows, settings, popups, site files | Live | At once |
 | Theme settings, sections, translations, theme files and assets | Theme draft | After `publish_draft` |
 | `create_route` / `update_route` page template (`templates/route.{path}.json`) | Published theme | At once (the answer's `templateWritten` says which) |
-| `set_active_theme`, `apply_theme_update`, `restore_snapshot` | Live theme | At once, with no preview |
+| `set_active_theme`, `apply_theme_update`, `restore_snapshot`, `reset_theme` | Live theme | At once, with no preview |
 
 After a theme change: `render_page` and `screenshot_page` to check it yourself, then `create_preview_link` and **show the link**. That link
 lets anyone who has it see the draft until it expires: give it to the person in your reply and nowhere else (never in
@@ -136,10 +136,12 @@ conversation before calling any of them, even when the request implies it:
 
 - **Permanent deletes**: `delete_trashed_*`, `delete_menu`, `delete_redirect`, `delete_webhook`, `delete_workflow`,
   `delete_font`. Prefer the trash tools, which `restore_*` can undo.
-- **The person's account**: `create_website` (counts toward their plan; the subdomain cannot change later). A gallery
+- **The person's account**: `create_website` and `duplicate_website` (each counts toward their plan; the subdomain
+  cannot change later). A gallery
   theme brings sample lists, forms, menus and pages that stay when the theme is changed; with the person's own theme,
   pass `start_empty`.
-- **A theme**: `delete_theme` has no trash.
+- **A theme**: `delete_theme` has no trash; `reset_theme` drops every edit and the draft, collaborators' too.
+- **What a visitor sent**: `update_submission` keeps the old answers nowhere but in its own answer.
 - **Live with no preview**: `publish_draft`, `restore_snapshot`, `discard_draft`, `discard_draft_file` (on someone
   else's change), `set_active_theme`, `apply_theme_update`, `add_domain`, `remove_domain`, `remove_sending_domain`.
 - **Locks visitors out or is hard to reverse**: `update_settings` with `maintenanceMode` (password-locks the site) or

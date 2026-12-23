@@ -183,7 +183,7 @@ def tool_section(name: str) -> str:
     flags = []
     if p['account']:
         flags.append('Account tool: signed-in connections only, no `website`')
-    if name == 'create_website':
+    if name in ('create_website', 'duplicate_website'):
         flags.append('Offered only to a connection with **Everything your role allows**')
     if p['mayPublish']:
         flags.append('Needs **May publish theme changes**')

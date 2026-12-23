@@ -51,7 +51,8 @@ them may publish. A call on a website where your access does not allow that tool
 `list_websites` and `create_website` belong to the connection itself, not to one website, so they take no `website`
 and need no permission on a website. A site access token is offered neither: calling one answers that it is "available
 only to an app connected to the person's account". `create_website` is offered only to a connection made with
-**Everything your role allows**; another connection is told to connect again with that access.
+**Everything your role allows**; another connection is told to connect again with that access. `duplicate_website` is
+offered the same way, but it takes a `website`, the one to copy, and only that website's owner may use it.
 
 ## What the server tells every assistant
 
@@ -203,7 +204,7 @@ A refusal comes back in one of three ways:
 | HTTP 400, JSON-RPC -32600 "Send one request at a time: each call names its own website, so a batch is refused." | A connection sent a batch | Send one request per call |
 | JSON-RPC -32602 "Tool [name] is not available to this token: …" | Your access does not allow the tool, or it needs May publish | Ask the person for that access |
 | JSON-RPC -32602 "Tool [name] is available only to an app connected to the person's account …" | An account tool called with a site access token | Use a signed-in connection |
-| JSON-RPC -32602 "Tool [create_website] is available only to an app connected with "Everything your role allows". …" | `create_website` on a narrower connection | Connect the app again with that access |
+| JSON-RPC -32602 "Tool [create_website] is available only to an app connected with "Everything your role allows". …" | `create_website` or `duplicate_website` on a narrower connection | Connect the app again with that access |
 | Tool error "Name the website to work on as "website" …" | A connection's call named no website it reaches | Use an id from `list_websites` |
 | Tool error naming an editor and a time | Someone has the record open in the panel | Try again after that time |
 | Tool error about a conflict or a version | The record changed since it was read | Read it again, then retry |
