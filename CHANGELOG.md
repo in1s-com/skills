@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.37.0 — 2026-12-23
+
+- See the page: `screenshot_page` takes a picture of a draft or live page, desktop or phone, the first screen or the whole
+  page, in two calls (tool map, in1s, theme development).
+- Themes: `write_theme_files` writes up to 20 files at once, all or none (tool map, theme development).
+- Redirects: `delete_redirects` deletes up to 500 at once (tool map).
+- Media: `update_media` takes the alt texts of up to 100 files in one call (tool map).
+- Storage: `get_site_overview` answers the used and remaining storage (tool map).
+- Links: compare each link's words with its address in `render_page`'s answer (tool map).
+
 ## 1.36.0 — 2026-12-22
 
 - New websites: `create_website` takes `start_empty`, a bare theme with an empty home page and no sample content, for a

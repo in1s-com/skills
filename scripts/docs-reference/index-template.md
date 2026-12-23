@@ -208,7 +208,7 @@ A refusal comes back in one of three ways:
 | Tool error naming an editor and a time | Someone has the record open in the panel | Try again after that time |
 | Tool error about a conflict or a version | The record changed since it was read | Read it again, then retry |
 | Tool error "Not found." | No record with that id on this website | Check the id with the matching `list_*` tool |
-| Tool error "Too many requests. Try again in N s." | A limit the panel's own action has too (theme writes, imports, webhook tests, domain checks, privacy lookups, upload links) | Wait that long |
+| Tool error "Too many requests. Try again in N s." | A limit the panel's own action has too (theme writes, imports, new page pictures, webhook tests, domain checks, privacy lookups, upload links) | Wait that long |
 | Tool error "Another export or import is still running for this website." or "… waiting for its confirmation: commit or cancel it first." | A transfer is running, or the import limits below | Wait with `get_transfer_status`, or commit or cancel the waiting import |
 | Tool error "The cache was cleared several times just now. Try again in N s." | `purge_page_cache` past 6 a minute for the website, shared with the panel's Clear cache | Wait that long |
 | Tool error "page_cache: Caching is off for this website, so there is nothing to clear." | `purge_page_cache` while the website's cache or the platform's is off, or the website is temporary | Nothing to do: no page is stored |
@@ -228,6 +228,8 @@ A refusal comes back in one of three ways:
 - **Imports and exports**: one runs at a time per website. One import may wait for confirmation per list (a data
   list's entries, the redirects or the newsletter subscribers), and five per website. A waiting import blocks no other
   export or import and expires a day after it last changed; commit or cancel one to start another.
+- **Pictures of a page**: `screenshot_page` takes 5 new ones a minute per person and answers 30 collecting calls a minute;
+  a whole page down to 8,000 pixels, in at most 5 pictures. A `capture_id` works for 10 minutes.
 - **Preview links**: a token keeps its five newest theme-draft preview links (`create_preview_link`, and
   `create_page_preview_link` with `"draft": true`), and a connection five per website; older ones stop opening.
 - **Tokens**: up to 10 live site access tokens per person per website.

@@ -14,7 +14,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 |---|---|
 | `list_websites` | Signed-in connections only. The websites you may work on: id, url, role, `permissions`, `may_publish`, `unavailable`. Call first. |
 | `create_website` | Signed-in connections with "Everything your role allows" only. A new website on the person's own account (name, first language, contact email; optional subdomain, theme from `list_theme_gallery`, or `start_empty` for a bare theme with no sample content, `timezone`: give the person's, and ask when you do not know it, because bookings, invites and hours are read in it and the default is UTC), added to the connection with the same access. Counts toward the plan's websites; the subdomain is permanent. Ask first. **live** |
-| `get_site_overview` | One website at a glance: languages, active theme, template names, data lists, forms, your permissions. |
+| `get_site_overview` | One website at a glance: languages, active theme, template names, data lists, forms, your permissions, and with media `edit` the owner's `storage` in bytes (used, limit, remaining; null without that permission), shared by all their websites. |
 | `get_settings` / `update_settings` | Store details, languages, site SEO, maintenance mode (a key you leave out keeps its stored value: a message alone keeps the site locked), profile (only the fields you give change; leave `type` out to keep it), CAPTCHA, embedding, HSTS, Pages for AI agents (`agentPages`: each page's Markdown copy at `.md`), Tools for AI agents (`agentTools: {enabled}`: the forms and site-wide tools offered to AI agents in the visitor's browser, on by default), sending visitors to the main address (`mainAddressRedirect`, on by default). One section per call. **live** |
 | `list_activity` | Who changed what, newest first. |
 
@@ -48,7 +48,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 | `list_menus` / `create_menu` / `update_menu` | Menus; `create_menu` takes an optional `handle` in words (a theme setting that names it then works on another website; fixed once created, the menu's id when left out). `update_menu` with `links` replaces every link and answers `warnings`, among them a link whose list gives it no page, which opens nothing. **live** |
 | `delete_menu` | No trash. **irreversible** |
 | `list_redirects` / `create_redirect` / `update_redirect` | Manual redirects. **live**. `list_redirects` takes `language` (those that fire in it) and `kind` (`permanent`, `temporary`, `attention`); each item's `attention` says why it needs fixing (`loop`, `never_runs`, `broken_target`, `chain`, `removed_language`), from the latest `get_site_health` check |
-| `delete_redirect` | No trash. **irreversible** |
+| `delete_redirect` / `delete_redirects` | One, or up to 500 `ids` at once. No trash. **irreversible** |
 | `list_site_files` / `get_site_file` / `put_site_file` | Fixed-address files: robots.txt, ads.txt, favicon.ico, .well-known/*. Needs `base_version` to replace. **live** |
 | `trash_site_file` / `restore_site_file` | Trash and restore one of your site files. |
 
@@ -59,7 +59,7 @@ may publish · **irreversible** = cannot be undone from in1s.
 | `list_media` / `get_media` | The library. Fields and theme settings take a file's **uuid**, not its url. |
 | `upload_media_from_url` / `upload_media` | Add an image or video (≤ 10 MB; URL preferred over base64). The stored type and extension follow the file's bytes, not its name. For an image the theme's own code uses, `upload_theme_asset_from_url` / `upload_theme_asset`. **live** |
 | `create_upload` | A one-time link to `PUT` one file over 10 MB (a video up to 100 MB, a theme ZIP up to 50 MB) or one with no public address: media, a font, a theme asset (**draft**) or a new theme (not made live). |
-| `update_media` | Alt text per language (≤ 125 chars), name, focal point. |
+| `update_media` | Alt text per language (≤ 125 chars), name, focal point. Many files' alt texts in one call: `files`, a list of `{"uuid", "alt"}`, up to 100, all or none. |
 | `replace_media` | New bytes, same uuid: changes it everywhere at once. |
 | `duplicate_media` | Copy before changing a file used elsewhere. |
 | `get_media_usages` | Where a file is used. Read before trashing. |
@@ -99,6 +99,7 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | `list_theme_files` / `read_theme_file` | Files with `versionId`; `view: "published"` reads the live file. A text file answers `totalLines`; `offset` (from 1) and `limit` read only those lines of a large file, and `versionId` stays the whole file's. |
 | `search_theme_code` / `get_file_references` | Find text across files / what a Liquid file renders. |
 | `write_theme_file` / `edit_theme_file` | Whole file / exact-match edits. Refused if it would not render. |
+| `write_theme_files` | Up to 20 new or changed text files in one call, all or none, each with its `base_version`. A new or changed section or block SCHEMA first, the templates that use it in a second call. |
 | `rename_theme_file` / `delete_theme_file` | Protected files cannot be moved or deleted. |
 | `upload_theme_asset_from_url` / `upload_theme_asset` | Images, fonts, SVG into `assets/`. |
 | `validate_theme` | Problems list for the whole draft; only errors block publishing. |
@@ -110,7 +111,8 @@ can answer 429 without using the link up, so retry the same link after a pause.
 | Tool | What it does |
 |---|---|
 | `get_draft_status` | What the shared draft holds, who wrote each file, `changedUnderneath`, `may_publish`. |
-| `render_page` | A page as the DRAFT theme renders it: sections, text, images, links, errors. By `path` (an address; another language's with its prefix) an unpublished page answers 404; by `route_id` (at its address in the default language) or `entry_id` it renders. Text only: no layout, CSS or motion. Needs theme edit or code. |
+| `render_page` | A page as the DRAFT theme renders it: sections, text, images, links, errors. By `path` (an address; another language's with its prefix) an unpublished page answers 404; by `route_id` (at its address in the default language) or `entry_id` it renders. Text only: no layout, CSS or motion. Compare each link's words with its address. Needs theme edit or code. |
+| `screenshot_page` | A picture of a page, named as in `render_page`. Two calls: the first answers a `capture_id`; about 10 seconds later, call with only that id for the picture. `view` `draft` (default) or `live`, `device` `desktop` or `phone`, `full_page` for the whole page in up to 5 pictures. At most 5 new ones a minute. A still picture: no motion, hover or menus. |
 | `create_preview_link` | 24-hour read-only link to the draft. Show it to the person. A browser that opened it stays on the draft until the link ends: check the live site in a private window. The token keeps its five newest preview links; older ones stop. |
 | `list_preview_links` / `revoke_preview_link` | Open preview links, including ones shared with clients. |
 | `publish_draft` | Make the whole shared draft live. **live, gated** |

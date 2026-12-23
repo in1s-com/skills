@@ -286,6 +286,17 @@ p "normalized" lists
 p This tool changes existing
 p Afterwards, get a preview link
 
+# screenshot_page
+p For its words
+p TWO CALLS
+p Name the page as
+- "view": "draft"
+- "device": "desktop"
+p It shows the first screen
+p The cookie banner
+p What the pictures show
+p At most 5 new
+
 # render_page
 - by "path" ("/"
 - by "route_id" (that
