@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.38.0 — 2026-12-23
+
+- See the page: `screenshot_page` takes the desktop and the phone in one call with `device` `both`; for several pages, start
+  them all, then collect them (tool map, in1s, theme development).
+
 ## 1.37.0 — 2026-12-23
 
 - See the page: `screenshot_page` takes a picture of a draft or live page, desktop or phone, the first screen or the whole

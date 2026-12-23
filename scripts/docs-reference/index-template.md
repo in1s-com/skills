@@ -228,8 +228,8 @@ A refusal comes back in one of three ways:
 - **Imports and exports**: one runs at a time per website. One import may wait for confirmation per list (a data
   list's entries, the redirects or the newsletter subscribers), and five per website. A waiting import blocks no other
   export or import and expires a day after it last changed; commit or cancel one to start another.
-- **Pictures of a page**: `screenshot_page` takes 5 new ones a minute per person and answers 30 collecting calls a minute;
-  a whole page down to 8,000 pixels, in at most 5 pictures. A `capture_id` works for 10 minutes.
+- **Pictures of a page**: `screenshot_page` takes 5 new ones a minute per person (`both` devices count as 2) and answers 30
+  collecting calls a minute; a whole page down to 8,000 pixels, in at most 5 pictures, or 3 of each device with `both`. A `capture_id` works for 10 minutes.
 - **Preview links**: a token keeps its five newest theme-draft preview links (`create_preview_link`, and
   `create_page_preview_link` with `"draft": true`), and a connection five per website; older ones stop opening.
 - **Tokens**: up to 10 live site access tokens per person per website.
